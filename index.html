@@ -35,35 +35,16 @@
             <span class="player-count" id="player-count">0 PLAYERS</span>
           </div>
 
-          <div class="team-names">
-            <label class="team-name-field team-one-field">
-              <span><i aria-hidden="true"></i> TEAM ONE</span>
-              <input id="team-one-name" type="text" maxlength="20" value="The Comets" aria-label="Team one name">
-            </label>
-            <label class="team-name-field team-two-field">
-              <span><i aria-hidden="true"></i> TEAM TWO</span>
-              <input id="team-two-name" type="text" maxlength="20" value="The Rockets" aria-label="Team two name">
-            </label>
-          </div>
-
           <form class="add-player-form" id="add-player-form">
             <label class="sr-only" for="player-name">Player name</label>
             <input id="player-name" name="player" type="text" maxlength="30" placeholder="Add a player name…" autocomplete="off" required>
             <button class="button button-dark add-button" type="submit"><span aria-hidden="true">+</span> Add player</button>
           </form>
-          <p class="form-hint">Players are balanced between teams as you add them. You can switch sides anytime.</p>
+          <p class="form-hint">Players are balanced as you add them. Choose a team beside their name to move them.</p>
 
-          <div class="roster-grid">
-            <section class="roster-column" aria-labelledby="team-one-heading">
-              <h3 id="team-one-heading" class="roster-heading"><span class="team-dot team-dot-one"></span><span id="team-1-heading-name">The Comets</span><span id="team-1-count" class="roster-count">0</span></h3>
-              <ul class="player-list" id="team-1-players"></ul>
-              <p class="empty-roster" id="team-1-empty">Your first player goes here.</p>
-            </section>
-            <section class="roster-column" aria-labelledby="team-two-heading">
-              <h3 id="team-two-heading" class="roster-heading"><span class="team-dot team-dot-two"></span><span id="team-2-heading-name">The Rockets</span><span id="team-2-count" class="roster-count">0</span></h3>
-              <ul class="player-list" id="team-2-players"></ul>
-              <p class="empty-roster" id="team-2-empty">And the other team.</p>
-            </section>
+          <div class="roster-grid" id="roster-grid"></div>
+          <div class="team-actions">
+            <button class="button button-quiet" id="add-team" type="button">+ Add team</button>
           </div>
 
           <div class="setup-footer">
@@ -100,14 +81,14 @@
             </div>
             <span class="word-progress" id="word-progress">0 / 5 GUESSED</span>
           </div>
-          <p class="round-instruction" id="round-instruction">Describe each word without saying it. Start at level 1 and work your way up.</p>
+          <p class="round-instruction" id="round-instruction">The words will appear when the timer starts.</p>
           <ol class="word-list" id="word-list"></ol>
           <div class="round-actions">
             <p class="round-feedback" id="round-feedback" aria-live="polite"></p>
             <div class="action-buttons">
-              <button class="button button-quiet" id="skip-word" type="button" hidden>Skip word <span aria-hidden="true">↗</span></button>
               <button class="button button-primary button-start-round" id="start-round" type="button">Start 30-second round <span aria-hidden="true">→</span></button>
-              <button class="button button-primary" id="next-word" type="button" hidden>Got it! <span aria-hidden="true">✓</span></button>
+              <button class="button button-quiet" id="edit-answers" type="button" hidden>Edit answers</button>
+              <button class="button button-primary" id="save-answers" type="button" hidden>Done editing</button>
               <button class="button button-primary" id="next-round" type="button" hidden>Next team <span aria-hidden="true">→</span></button>
             </div>
           </div>

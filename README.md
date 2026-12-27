@@ -7,8 +7,11 @@ then take turns describing five words before the 30-second timer runs out.
 
 Open `index.html` in a modern browser. No installation or build step is needed.
 
-- Add at least two players and make sure both teams have a player.
+- Add teams and players, then use the dropdown beside a player to change teams.
+  At least two teams are needed, with at least one player on each.
 - Start the game, then select **Start 30-second round** when the team is ready.
-- Work through the words from level 1 to level 5. Each correct guess earns one
-  point; skip a word if you get stuck.
+- Tap any word to mark it correct (or tap it again to undo). Each correct guess
+  earns one point. The words appear only after the timer starts.
+- When time is up, answers are locked. Select **Edit answers** to correct any
+  mistakes, then **Done editing** before moving on.
 - Teams and speakers take turns automatically. Scores are kept for the session.

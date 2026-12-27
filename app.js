@@ -29,19 +29,20 @@ const wordDecks = [
   ],
 ];
 
+const ROUND_SECONDS = 30;
+const teamColors = ["#ee765a", "#7189e9", "#a57bcc", "#49a98a", "#dd9e42", "#d45d91"];
 const state = {
   teams: [
-    { nameInput: document.querySelector("#team-one-name"), players: [], score: 0 },
-    { nameInput: document.querySelector("#team-two-name"), players: [], score: 0 },
+    { name: "The Comets", players: [], score: 0 },
+    { name: "The Rockets", players: [], score: 0 },
   ],
   round: 0,
   activeTeam: 0,
   activePlayer: 0,
-  deckIndex: 0,
   words: [],
-  wordIndex: 0,
   guessed: 0,
-  seconds: 30,
+  seconds: ROUND_SECONDS,
+  deadline: 0,
   timerId: null,
   phase: "setup",
 };
@@ -49,6 +50,7 @@ const state = {
 const elements = {
   setupScreen: document.querySelector("#setup-screen"),
   gameScreen: document.querySelector("#game-screen"),
+  rosterGrid: document.querySelector("#roster-grid"),
   playerName: document.querySelector("#player-name"),
   playerCount: document.querySelector("#player-count"),
   startGame: document.querySelector("#start-game"),
@@ -66,14 +68,14 @@ const elements = {
   wordList: document.querySelector("#word-list"),
   roundFeedback: document.querySelector("#round-feedback"),
   startRound: document.querySelector("#start-round"),
-  nextWord: document.querySelector("#next-word"),
-  skipWord: document.querySelector("#skip-word"),
+  editAnswers: document.querySelector("#edit-answers"),
+  saveAnswers: document.querySelector("#save-answers"),
   nextRound: document.querySelector("#next-round"),
   scoreboardRound: document.querySelector("#scoreboard-round"),
   scoreboardTeams: document.querySelector("#scoreboard-teams"),
 };
 
-const teamName = (index) => state.teams[index].nameInput.value.trim() || `Team ${index + 1}`;
+const teamName = (index) => state.teams[index].name.trim() || `Team ${index + 1}`;
 const playerTotal = () => state.teams.reduce((total, team) => total + team.players.length, 0);
 
 document.querySelector("#add-player-form").addEventListener("submit", (event) => {
@@ -83,27 +85,22 @@ document.querySelector("#add-player-form").addEventListener("submit", (event) =>
     elements.playerName.focus();
     return;
   }
-  const destination = state.teams[0].players.length <= state.teams[1].players.length ? 0 : 1;
+  const destination = state.teams.reduce((best, team, index) =>
+    team.players.length < state.teams[best].players.length ? index : best, 0);
   state.teams[destination].players.push({ name });
   elements.playerName.value = "";
-  elements.playerName.focus();
   renderRoster();
+  elements.playerName.focus();
 });
 
-state.teams.forEach((team, index) => {
-  team.nameInput.addEventListener("input", () => {
-    document.querySelector(`#team-${index + 1}-heading-name`).textContent = teamName(index);
-    renderScoreboard();
-    if (state.phase !== "setup") renderGameHeading();
-  });
+document.querySelector("#add-team").addEventListener("click", () => {
+  state.teams.push({ name: `Team ${state.teams.length + 1}`, players: [], score: 0 });
+  renderRoster();
+  elements.rosterGrid.lastElementChild.querySelector("input").focus();
 });
 
 elements.startGame.addEventListener("click", () => {
-  if (playerTotal() < 2 || state.teams.some((team) => team.players.length === 0)) {
-    elements.setupMessage.textContent = "Add at least one player to each team to get started.";
-    return;
-  }
-  state.phase = "ready";
+  if (state.teams.length < 2 || state.teams.some((team) => team.players.length === 0)) return;
   state.round = 0;
   state.teams.forEach((team) => { team.score = 0; });
   elements.setupScreen.hidden = true;
@@ -114,45 +111,103 @@ elements.startGame.addEventListener("click", () => {
 document.querySelector("#back-to-setup").addEventListener("click", () => {
   clearInterval(state.timerId);
   state.phase = "setup";
+  document.body.classList.remove("time-up");
   elements.gameScreen.hidden = true;
   elements.setupScreen.hidden = false;
   renderRoster();
 });
 
 elements.startRound.addEventListener("click", startTimer);
-elements.nextWord.addEventListener("click", () => resolveWord(true));
-elements.skipWord.addEventListener("click", () => resolveWord(false));
 elements.nextRound.addEventListener("click", prepareRound);
+elements.editAnswers.addEventListener("click", () => {
+  if (state.phase !== "finished") return;
+  state.phase = "editing";
+  document.body.classList.remove("time-up");
+  elements.roundCardTitle.textContent = "Edit answers";
+  elements.roundInstruction.textContent = "Tap any word to correct the score, then select Done editing.";
+  elements.editAnswers.hidden = true;
+  elements.nextRound.hidden = true;
+  elements.saveAnswers.hidden = false;
+  renderWordList();
+  elements.saveAnswers.focus();
+});
+elements.saveAnswers.addEventListener("click", () => {
+  if (state.phase !== "editing") return;
+  showRoundSummary();
+});
 
 function renderRoster() {
-  const one = state.teams[0].players.length;
-  const two = state.teams[1].players.length;
-  elements.playerCount.textContent = `${playerTotal()} ${playerTotal() === 1 ? "PLAYER" : "PLAYERS"}`;
-  elements.startGame.disabled = one + two < 2 || one === 0 || two === 0;
-  elements.setupMessage.textContent = "";
+  const total = playerTotal();
+  elements.playerCount.textContent = `${total} ${total === 1 ? "PLAYER" : "PLAYERS"}`;
+  elements.startGame.disabled = state.teams.length < 2 || state.teams.some((team) => team.players.length === 0);
+  elements.setupMessage.textContent = elements.startGame.disabled ? "Add at least one player to every team to start." : "";
 
-  state.teams.forEach((team, index) => {
-    const list = document.querySelector(`#team-${index + 1}-players`);
-    const empty = document.querySelector(`#team-${index + 1}-empty`);
-    document.querySelector(`#team-${index + 1}-count`).textContent = team.players.length;
-    empty.hidden = team.players.length > 0;
-    list.replaceChildren(...team.players.map((player, playerIndex) => {
+  elements.rosterGrid.replaceChildren(...state.teams.map((team, index) => {
+    const section = document.createElement("section");
+    section.className = "roster-column";
+    const header = document.createElement("div");
+    header.className = "team-header";
+    const label = document.createElement("label");
+    label.className = "team-name-field";
+    const caption = document.createElement("span");
+    const dot = document.createElement("i");
+    dot.style.backgroundColor = teamColors[index % teamColors.length];
+    caption.append(dot, ` TEAM ${index + 1}`);
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 20;
+    input.value = team.name;
+    input.setAttribute("aria-label", `Team ${index + 1} name`);
+    input.addEventListener("input", () => {
+      team.name = input.value;
+      elements.rosterGrid.querySelectorAll(`option[data-team-index="${index}"]`).forEach((option) => {
+        option.textContent = teamName(index);
+      });
+    });
+    label.append(caption, input);
+    header.append(label);
+    if (state.teams.length > 2) {
+      const removeTeam = document.createElement("button");
+      removeTeam.type = "button";
+      removeTeam.className = "player-remove remove-team";
+      removeTeam.textContent = "×";
+      removeTeam.setAttribute("aria-label", `Remove team ${index + 1}`);
+      removeTeam.title = "Remove empty team";
+      removeTeam.disabled = team.players.length > 0;
+      removeTeam.addEventListener("click", () => {
+        if (team.players.length > 0) return;
+        state.teams.splice(index, 1);
+        renderRoster();
+      });
+      header.append(removeTeam);
+    }
+    const count = document.createElement("p");
+    count.className = "roster-team-count";
+    count.textContent = `${team.players.length} ${team.players.length === 1 ? "PLAYER" : "PLAYERS"}`;
+    const list = document.createElement("ul");
+    list.className = "player-list";
+    team.players.forEach((player, playerIndex) => {
       const item = document.createElement("li");
-      item.className = `player-row ${index === 1 ? "team-two" : ""}`;
-      const avatar = document.createElement("span");
-      avatar.className = "player-avatar";
-      avatar.setAttribute("aria-hidden", "true");
-      avatar.textContent = player.name.trim().charAt(0);
+      item.className = "player-row";
       const name = document.createElement("span");
       name.className = "player-row-name";
       name.textContent = player.name;
-      const selector = document.createElement("button");
+      const selector = document.createElement("select");
       selector.className = "player-team-select";
-      selector.type = "button";
-      selector.setAttribute("aria-label", `Move ${player.name} to another team`);
-      selector.title = "Move player to another team";
-      selector.textContent = "↔";
-      selector.addEventListener("click", () => movePlayer(index, playerIndex));
+      selector.setAttribute("aria-label", `Team for ${player.name}`);
+      state.teams.forEach((otherTeam, otherIndex) => {
+        const option = document.createElement("option");
+        option.value = otherIndex;
+        option.dataset.teamIndex = otherIndex;
+        option.textContent = teamName(otherIndex);
+        option.selected = otherIndex === index;
+        selector.append(option);
+      });
+      selector.addEventListener("change", () => {
+        const [moved] = team.players.splice(playerIndex, 1);
+        state.teams[Number(selector.value)].players.push(moved);
+        renderRoster();
+      });
       const remove = document.createElement("button");
       remove.className = "player-remove";
       remove.type = "button";
@@ -162,67 +217,76 @@ function renderRoster() {
         team.players.splice(playerIndex, 1);
         renderRoster();
       });
-      item.append(avatar, name, selector, remove);
-      return item;
-    }));
-  });
-}
-
-function movePlayer(from, index) {
-  const [player] = state.teams[from].players.splice(index, 1);
-  state.teams[1 - from].players.push(player);
-  renderRoster();
+      item.append(name, selector, remove);
+      list.append(item);
+    });
+    section.append(header, count, list);
+    if (!team.players.length) {
+      const empty = document.createElement("p");
+      empty.className = "empty-roster";
+      empty.textContent = "Add or move a player here.";
+      section.append(empty);
+    }
+    return section;
+  }));
 }
 
 function prepareRound() {
   clearInterval(state.timerId);
+  document.body.classList.remove("time-up");
   state.round += 1;
   state.activeTeam = (state.round - 1) % state.teams.length;
   const teamTurns = Math.floor((state.round - 1) / state.teams.length);
   state.activePlayer = teamTurns % state.teams[state.activeTeam].players.length;
-  state.deckIndex = (state.round - 1) % wordDecks.length;
-  state.words = wordDecks[state.deckIndex].map((entry) => ({ ...entry, status: "waiting" }));
-  state.wordIndex = 0;
+  state.words = wordDecks[(state.round - 1) % wordDecks.length].map((entry) => ({ ...entry, guessed: false }));
   state.guessed = 0;
-  state.seconds = 30;
+  state.seconds = ROUND_SECONDS;
   state.phase = "ready";
   updateTimer();
-  renderGameHeading();
+  elements.activeTeamName.textContent = teamName(state.activeTeam);
+  elements.speakerName.textContent = state.teams[state.activeTeam].players[state.activePlayer].name;
   renderWordList();
   renderScoreboard();
   elements.roundNumber.textContent = state.round;
   elements.scoreboardRound.textContent = `ROUND ${state.round}`;
   elements.roundCardLabel.textContent = "UP NEXT";
   elements.roundCardTitle.textContent = "Ready when you are?";
-  elements.roundInstruction.textContent = "Describe each word without saying it. Start at level 1 and work your way up.";
+  elements.roundInstruction.textContent = "The words will appear when the timer starts.";
   elements.roundFeedback.textContent = "";
   elements.startRound.hidden = false;
-  elements.nextWord.hidden = true;
-  elements.skipWord.hidden = true;
+  elements.editAnswers.hidden = true;
+  elements.saveAnswers.hidden = true;
   elements.nextRound.hidden = true;
   elements.startRound.focus();
 }
 
-function renderGameHeading() {
-  elements.activeTeamName.textContent = teamName(state.activeTeam);
-  elements.speakerName.textContent = state.teams[state.activeTeam].players[state.activePlayer]?.name ?? "Player";
-}
-
 function renderWordList() {
+  if (state.phase === "ready") {
+    elements.wordList.replaceChildren();
+    elements.wordProgress.textContent = `0 / ${state.words.length} GUESSED`;
+    return;
+  }
+  const editable = state.phase === "playing" || state.phase === "editing";
   elements.wordList.replaceChildren(...state.words.map((entry, index) => {
     const item = document.createElement("li");
-    item.className = `word-item${index === state.wordIndex && state.phase === "playing" ? " is-current" : ""}${entry.status === "guessed" ? " is-guessed" : ""}${entry.status === "skipped" ? " is-skipped" : ""}`;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `word-item${entry.guessed ? " is-guessed" : ""}`;
+    button.disabled = !editable;
+    button.setAttribute("aria-pressed", String(entry.guessed));
     const level = document.createElement("span");
     level.className = "word-level";
-    level.append(`LEVEL ${index + 1}`);
+    const levelText = document.createElement("span");
+    levelText.textContent = `LEVEL ${index + 1}`;
     const dots = document.createElement("span");
     dots.className = "level-dots";
+    dots.setAttribute("aria-hidden", "true");
     for (let dot = 0; dot < 5; dot += 1) {
       const marker = document.createElement("i");
       if (dot <= index) marker.className = "active";
       dots.append(marker);
     }
-    level.append(dots);
+    level.append(levelText, dots);
     const word = document.createElement("span");
     word.className = "word-text";
     word.textContent = entry.word;
@@ -231,72 +295,76 @@ function renderWordList() {
     difficulty.textContent = entry.difficulty;
     const status = document.createElement("span");
     status.className = "word-status";
-    status.setAttribute("aria-label", entry.status === "guessed" ? "Guessed" : entry.status === "skipped" ? "Skipped" : "Not guessed");
-    status.textContent = entry.status === "guessed" ? "✓" : entry.status === "skipped" ? "↗" : "·";
-    item.append(level, word, difficulty, status);
+    status.setAttribute("aria-hidden", "true");
+    status.textContent = entry.guessed ? "✓" : "○";
+    button.append(level, word, difficulty, status);
+    button.addEventListener("click", () => toggleWord(index));
+    item.append(button);
     return item;
   }));
-  elements.wordProgress.textContent = `${state.guessed} / 5 GUESSED`;
+  elements.wordProgress.textContent = `${state.guessed} / ${state.words.length} GUESSED`;
 }
 
 function startTimer() {
   if (state.phase !== "ready") return;
   state.phase = "playing";
+  state.deadline = Date.now() + ROUND_SECONDS * 1000;
   elements.roundCardLabel.textContent = "YOUR WORDS";
   elements.roundCardTitle.textContent = "Describe. Don’t say it.";
-  elements.roundInstruction.textContent = "The whole list is visible. Keep the clues coming and mark each word as you go.";
+  elements.roundInstruction.textContent = "Tap any word when your team guesses it. Tap again to undo.";
   elements.startRound.hidden = true;
-  elements.nextWord.hidden = false;
-  elements.skipWord.hidden = false;
-  elements.nextWord.focus();
   renderWordList();
-  state.timerId = setInterval(() => {
-    state.seconds -= 1;
-    updateTimer();
-    if (state.seconds <= 0) finishRound();
-  }, 1000);
+  elements.wordList.querySelector("button").focus();
+  state.timerId = setInterval(tick, 200);
 }
 
-function resolveWord(guessed) {
+function tick() {
   if (state.phase !== "playing") return;
-  state.words[state.wordIndex].status = guessed ? "guessed" : "skipped";
-  if (guessed) {
-    state.guessed += 1;
-    state.teams[state.activeTeam].score += 1;
-  }
-  state.wordIndex += 1;
-  if (state.wordIndex >= state.words.length) {
-    finishRound();
+  state.seconds = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+  updateTimer();
+  if (state.seconds === 0) showRoundSummary();
+}
+
+function toggleWord(index) {
+  if (state.phase === "playing") {
+    tick();
+    if (state.phase !== "playing") return;
+  } else if (state.phase !== "editing") {
     return;
   }
+  const entry = state.words[index];
+  entry.guessed = !entry.guessed;
+  const change = entry.guessed ? 1 : -1;
+  state.guessed += change;
+  state.teams[state.activeTeam].score += change;
   renderWordList();
   renderScoreboard();
-  elements.roundFeedback.textContent = guessed ? "Nice one! Keep going." : "Skipped. On to the next!";
+  elements.wordList.children[index].querySelector("button").focus();
 }
 
-function finishRound() {
-  if (state.phase !== "playing") return;
+function showRoundSummary() {
   clearInterval(state.timerId);
   state.phase = "finished";
+  document.body.classList.add("time-up");
   updateTimer();
   renderWordList();
   renderScoreboard();
   elements.roundCardLabel.textContent = "ROUND COMPLETE";
-  elements.roundCardTitle.textContent = state.seconds === 0 ? "Time’s up!" : "All five. Nicely done.";
-  elements.roundInstruction.textContent = `${teamName(state.activeTeam)} got ${state.guessed} ${state.guessed === 1 ? "word" : "words"} this round. One point for each correct guess.`;
+  elements.roundCardTitle.textContent = "Time’s up!";
+  elements.roundInstruction.textContent = `${teamName(state.activeTeam)} got ${state.guessed} ${state.guessed === 1 ? "word" : "words"}. Answers are locked.`;
   elements.roundFeedback.textContent = `Score: ${state.teams[state.activeTeam].score} points`;
-  elements.nextWord.hidden = true;
-  elements.skipWord.hidden = true;
+  elements.editAnswers.hidden = false;
+  elements.saveAnswers.hidden = true;
   elements.nextRound.hidden = false;
-  elements.nextRound.textContent = `Next up: ${teamName(1 - state.activeTeam)} →`;
-  elements.nextRound.focus();
+  elements.nextRound.textContent = `Next up: ${teamName((state.activeTeam + 1) % state.teams.length)} →`;
+  elements.editAnswers.focus();
 }
 
 function updateTimer() {
   elements.timerValue.textContent = state.seconds;
   elements.timer.setAttribute("aria-label", `${state.seconds} seconds remaining`);
   elements.timer.classList.toggle("is-urgent", state.seconds <= 5);
-  elements.timerProgress.style.strokeDashoffset = `${276.46 * (1 - state.seconds / 30)}`;
+  elements.timerProgress.style.strokeDashoffset = `${276.46 * (1 - state.seconds / ROUND_SECONDS)}`;
 }
 
 function renderScoreboard() {
@@ -304,7 +372,8 @@ function renderScoreboard() {
     const item = document.createElement("div");
     item.className = "score-team";
     const dot = document.createElement("span");
-    dot.className = `team-dot ${index === 1 ? "team-dot-two" : "team-dot-one"}`;
+    dot.className = "team-dot";
+    dot.style.backgroundColor = teamColors[index % teamColors.length];
     const name = document.createElement("span");
     name.className = "score-team-name";
     name.textContent = teamName(index);

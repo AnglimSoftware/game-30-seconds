@@ -37,6 +37,9 @@ const elements = {
   roundCardLabel: document.querySelector("#round-card-label"),
   roundCardTitle: document.querySelector("#round-card-title"),
   roundInstruction: document.querySelector("#round-instruction"),
+  roundResultGuessed: document.querySelector("#round-result-guessed"),
+  roundResultTotal: document.querySelector("#round-result-total"),
+  roundResultTeam: document.querySelector("#round-result-team"),
   wordProgress: document.querySelector("#word-progress"),
   wordList: document.querySelector("#word-list"),
   roundFeedback: document.querySelector("#round-feedback"),
@@ -167,6 +170,7 @@ elements.editAnswers.addEventListener("click", () => {
   elements.editAnswers.hidden = true;
   elements.nextRound.hidden = true;
   elements.saveAnswers.hidden = false;
+  updateRoundFeedback();
   renderWordList();
   saveGame();
   elements.saveAnswers.focus();
@@ -394,8 +398,10 @@ function showRoundSummary() {
   renderScoreboard();
   elements.roundCardLabel.textContent = "ROUND COMPLETE";
   elements.roundCardTitle.textContent = "Time’s up!";
-  elements.roundInstruction.textContent = `${teamName(state.activeTeam)} got ${state.guessed} ${state.guessed === 1 ? "word" : "words"}. Answers are locked.`;
-  updateRoundFeedback();
+  elements.roundResultGuessed.textContent = state.guessed;
+  elements.roundResultTotal.textContent = state.words.length;
+  elements.roundResultTeam.textContent = teamName(state.activeTeam);
+  elements.roundFeedback.textContent = "";
   elements.startRound.hidden = true;
   elements.editAnswers.hidden = false;
   elements.saveAnswers.hidden = true;
@@ -418,6 +424,7 @@ function updateTimer() {
 }
 
 function renderScoreboard() {
+  const completedTurns = state.round - (state.phase === "finished" || state.phase === "editing" ? 0 : 1);
   elements.scoreboardTeams.replaceChildren(...state.teams.map((team, index) => {
     const item = document.createElement("div");
     item.className = "score-team";
@@ -427,10 +434,18 @@ function renderScoreboard() {
     const name = document.createElement("span");
     name.className = "score-team-name";
     name.textContent = teamName(index);
+    const turns = Math.floor(completedTurns / state.teams.length) + (index < completedTurns % state.teams.length ? 1 : 0);
+    const turnCount = document.createElement("span");
+    turnCount.className = "score-team-turns";
+    turnCount.textContent = `${turns} ${turns === 1 ? "turn" : "turns"}`;
+    const details = document.createElement("div");
+    details.className = "score-team-details";
+    details.append(name, turnCount);
     const score = document.createElement("span");
     score.className = "score-value";
     score.textContent = team.score;
-    item.append(dot, name, score);
+    score.setAttribute("aria-label", `${team.score} ${team.score === 1 ? "point" : "points"}`);
+    item.append(dot, details, score);
     return item;
   }));
 }

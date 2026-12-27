@@ -15,8 +15,9 @@ Open `index.html` in a modern browser. No installation or build step is needed.
 - Each round draws two random words from level 1, two from level 2, and one from
   level 3 in `word-lists.json`. A word won’t repeat at its level
   until that level’s list has been used.
-- When time is up, answers are locked. Select **Edit answers** to correct any
-  mistakes, then **Done editing** before moving on.
+- When time is up, select **Edit answers** to correct any mistakes, then
+  **Done editing** before moving on.
+- The scoreboard shows each team's points and completed turns.
 - Teams and speakers take turns automatically. The game is saved on this browser
   and device, including across refreshes; the timer keeps running while away.
   Clearing browser data removes the saved game.

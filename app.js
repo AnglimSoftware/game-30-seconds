@@ -1,66 +1,4 @@
-const wordDecks = {
-  easy: [
-    [
-      { word: "Pancake", difficulty: "Easy" },
-      { word: "Lighthouse", difficulty: "Getting there" },
-      { word: "Photosynthesis", difficulty: "Tricky" },
-      { word: "Roller coaster", difficulty: "Challenging" },
-      { word: "Time machine", difficulty: "Stretch" },
-    ],
-    [
-      { word: "Toothbrush", difficulty: "Easy" },
-      { word: "Hot air balloon", difficulty: "Getting there" },
-      { word: "Gravity", difficulty: "Tricky" },
-      { word: "Pirate ship", difficulty: "Challenging" },
-      { word: "Fire-breathing dragon", difficulty: "Stretch" },
-    ],
-    [
-      { word: "Watermelon", difficulty: "Easy" },
-      { word: "Traffic jam", difficulty: "Getting there" },
-      { word: "Eclipse", difficulty: "Tricky" },
-      { word: "Treasure map", difficulty: "Challenging" },
-      { word: "Invisible cloak", difficulty: "Stretch" },
-    ],
-    [
-      { word: "Sunglasses", difficulty: "Easy" },
-      { word: "Sleeping bag", difficulty: "Getting there" },
-      { word: "Ecosystem", difficulty: "Tricky" },
-      { word: "Haunted house", difficulty: "Challenging" },
-      { word: "Underwater city", difficulty: "Stretch" },
-    ],
-  ],
-  hard: [
-    [
-      { word: "Pancake", difficulty: "Easy" },
-      { word: "Lighthouse", difficulty: "Getting there" },
-      { word: "Photosynthesis", difficulty: "Tricky" },
-      { word: "Roller coaster", difficulty: "Challenging" },
-      { word: "Black hole", difficulty: "Stretch" },
-    ],
-    [
-      { word: "Toothbrush", difficulty: "Easy" },
-      { word: "Hot air balloon", difficulty: "Getting there" },
-      { word: "Gravity", difficulty: "Tricky" },
-      { word: "Escape room", difficulty: "Challenging" },
-      { word: "Time machine", difficulty: "Stretch" },
-    ],
-    [
-      { word: "Watermelon", difficulty: "Easy" },
-      { word: "Traffic jam", difficulty: "Getting there" },
-      { word: "Eclipse", difficulty: "Tricky" },
-      { word: "The Great Wall of China", difficulty: "Challenging" },
-      { word: "Submarine", difficulty: "Stretch" },
-    ],
-    [
-      { word: "Sunglasses", difficulty: "Easy" },
-      { word: "Sleeping bag", difficulty: "Getting there" },
-      { word: "Ecosystem", difficulty: "Tricky" },
-      { word: "The Statue of Liberty", difficulty: "Challenging" },
-      { word: "The solar system", difficulty: "Stretch" },
-    ],
-  ],
-};
-
+const wordPools = window.wordPools;
 const ROUND_SECONDS = 30;
 const teamColors = ["#ee765a", "#7189e9", "#a57bcc", "#49a98a", "#dd9e42", "#d45d91"];
 const state = {
@@ -68,7 +6,6 @@ const state = {
     { name: "The Comets", players: [], score: 0 },
     { name: "The Rockets", players: [], score: 0 },
   ],
-  deckDifficulty: "easy",
   playerDraft: "",
   round: 0,
   activeTeam: 0,
@@ -154,8 +91,7 @@ function restoreGame() {
     Number.isFinite(saved.deadline);
   const validWords = Array.isArray(saved.words) && saved.words.every((entry) =>
     entry && typeof entry.word === "string" && typeof entry.guessed === "boolean");
-  if (!validTeams || !phases.includes(saved.phase) || !Object.hasOwn(wordDecks, saved.deckDifficulty) ||
-      typeof saved.playerDraft !== "string" || !validRound || !validWords ||
+  if (!validTeams || !phases.includes(saved.phase) || typeof saved.playerDraft !== "string" || !validRound || !validWords ||
       !Number.isSafeInteger(saved.guessed) || saved.guessed !== saved.words.filter((word) => word.guessed).length ||
       (saved.usedWords !== undefined && (!Array.isArray(saved.usedWords) || saved.usedWords.some((word) => typeof word !== "string")))) return;
   if (saved.phase !== "setup" && (saved.round < 1 || saved.words.length !== 5 ||
@@ -163,9 +99,9 @@ function restoreGame() {
       saved.activePlayer >= saved.teams[saved.activeTeam].players.length ||
       saved.teams[saved.activeTeam].score < saved.guessed ||
       (saved.phase === "playing" && saved.deadline <= 0))) return;
-  const { teams, deckDifficulty, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase } = saved;
+  const { teams, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase } = saved;
   Object.assign(state, {
-    teams, deckDifficulty, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase,
+    teams, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase,
     usedWords: saved.usedWords ?? saved.words.map((entry) => entry.word),
   });
 }
@@ -199,18 +135,10 @@ document.querySelector("#add-team").addEventListener("click", () => {
   elements.rosterGrid.lastElementChild.querySelector("input").focus();
 });
 
-document.querySelectorAll('input[name="deck-difficulty"]').forEach((option) => {
-  option.addEventListener("change", () => {
-    if (option.checked) {
-      state.deckDifficulty = option.value;
-      saveGame();
-    }
-  });
-});
-
 elements.startGame.addEventListener("click", () => {
   if (state.teams.length < 2 || state.teams.some((team) => team.players.length === 0)) return;
   state.round = 0;
+  state.usedWords = [];
   state.teams.forEach((team) => { team.score = 0; });
   elements.setupScreen.hidden = true;
   elements.gameScreen.hidden = false;
@@ -354,17 +282,20 @@ function prepareRound() {
   state.activeTeam = (state.round - 1) % state.teams.length;
   const teamTurns = Math.floor((state.round - 1) / state.teams.length);
   state.activePlayer = teamTurns % state.teams[state.activeTeam].players.length;
-  const decks = wordDecks[state.deckDifficulty];
+  const usedWords = new Set(state.usedWords);
   state.words = Array.from({ length: 5 }, (_, level) => {
-    const candidates = [...new Map(decks.map((deck) => [deck[level].word, deck[level]])).values()];
-    let available = candidates.filter((entry) => !state.usedWords.includes(entry.word));
+    const candidates = wordPools[level];
+    let available = candidates.filter((word) => !usedWords.has(word));
     if (available.length === 0) {
-      state.usedWords = state.usedWords.filter((word) => !candidates.some((entry) => entry.word === word));
+      const poolWords = new Set(candidates);
+      state.usedWords = state.usedWords.filter((word) => !poolWords.has(word));
+      poolWords.forEach((word) => usedWords.delete(word));
       available = candidates;
     }
     const selected = available[Math.floor(Math.random() * available.length)];
-    state.usedWords.push(selected.word);
-    return { ...selected, guessed: false };
+    state.usedWords.push(selected);
+    usedWords.add(selected);
+    return { word: selected, guessed: false };
   });
   state.guessed = 0;
   state.seconds = ROUND_SECONDS;
@@ -516,7 +447,6 @@ function renderScoreboard() {
 
 restoreGame();
 elements.playerName.value = state.playerDraft;
-document.querySelector(`input[name="deck-difficulty"][value="${state.deckDifficulty}"]`).checked = true;
 renderRoster();
 if (state.phase !== "setup") {
   elements.setupScreen.hidden = true;

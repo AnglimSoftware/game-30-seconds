@@ -7,6 +7,7 @@
     <meta name="description" content="A 30-second team word guessing game.">
     <title>30 Seconds — The word game</title>
     <link rel="stylesheet" href="styles.css">
+    <script src="word-pools.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -35,20 +36,6 @@
             </div>
             <span class="player-count" id="player-count">0 PLAYERS</span>
           </div>
-
-          <fieldset class="difficulty-picker">
-            <legend>CHOOSE YOUR WORD DECK</legend>
-            <div class="difficulty-options">
-              <label class="difficulty-option">
-                <input type="radio" name="deck-difficulty" value="easy" checked>
-                <span><strong>Easygoing</strong><small>Familiar words, lighter challenge</small></span>
-              </label>
-              <label class="difficulty-option">
-                <input type="radio" name="deck-difficulty" value="hard">
-                <span><strong>Challenge</strong><small>Familiar words, trickier clues</small></span>
-              </label>
-            </div>
-          </fieldset>
 
           <form class="add-player-form" id="add-player-form">
             <label class="sr-only" for="player-name">Player name</label>

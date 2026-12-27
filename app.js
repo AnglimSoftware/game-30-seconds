@@ -180,7 +180,7 @@ function prepareRound() {
   state.activeTeam = (state.round - 1) % state.teams.length;
   const teamTurns = Math.floor((state.round - 1) / state.teams.length);
   state.activePlayer = teamTurns % state.teams[state.activeTeam].players.length;
-  state.deckIndex = Math.floor((state.round - 1) / wordDecks.length) % wordDecks.length;
+  state.deckIndex = (state.round - 1) % wordDecks.length;
   state.words = wordDecks[state.deckIndex].map((entry) => ({ ...entry, status: "waiting" }));
   state.wordIndex = 0;
   state.guessed = 0;

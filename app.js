@@ -1,6 +1,6 @@
 const wordPools = window.wordPools;
 const ROUND_SECONDS = 30;
-const teamColors = ["#ee765a", "#7189e9", "#a57bcc", "#49a98a", "#dd9e42", "#d45d91"];
+const teamColors = ["#ed654b", "#4b63d7", "#9b5fc7", "#168a72", "#d48a18", "#c34e83"];
 const state = {
   teams: [
     { name: "The Comets", players: [], score: 0 },
@@ -180,7 +180,7 @@ function renderRoster() {
   const total = playerTotal();
   elements.playerCount.textContent = `${total} ${total === 1 ? "PLAYER" : "PLAYERS"}`;
   elements.startGame.disabled = state.teams.length < 2 || state.teams.some((team) => team.players.length === 0);
-  elements.setupMessage.textContent = elements.startGame.disabled ? "Add at least one player to every team to start." : "";
+  elements.setupMessage.textContent = elements.startGame.disabled ? "Add a player to each team to start." : "";
 
   elements.rosterGrid.replaceChildren(...state.teams.map((team, index) => {
     const section = document.createElement("section");
@@ -207,6 +207,10 @@ function renderRoster() {
     });
     label.append(caption, input);
     header.append(label);
+    const count = document.createElement("span");
+    count.className = "roster-count";
+    count.textContent = team.players.length;
+    count.setAttribute("aria-label", `${team.players.length} ${team.players.length === 1 ? "player" : "players"}`);
     if (state.teams.length > 2) {
       const removeTeam = document.createElement("button");
       removeTeam.type = "button";
@@ -223,9 +227,7 @@ function renderRoster() {
       });
       header.append(removeTeam);
     }
-    const count = document.createElement("p");
-    count.className = "roster-team-count";
-    count.textContent = `${team.players.length} ${team.players.length === 1 ? "PLAYER" : "PLAYERS"}`;
+    header.append(count);
     const list = document.createElement("ul");
     list.className = "player-list";
     team.players.forEach((player, playerIndex) => {
@@ -264,13 +266,7 @@ function renderRoster() {
       item.append(name, selector, remove);
       list.append(item);
     });
-    section.append(header, count, list);
-    if (!team.players.length) {
-      const empty = document.createElement("p");
-      empty.className = "empty-roster";
-      empty.textContent = "Add or move a player here.";
-      section.append(empty);
-    }
+    section.append(header, list);
     return section;
   }));
 }

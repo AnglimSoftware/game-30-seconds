@@ -12,15 +12,13 @@ Open `index.html` in a modern browser. No installation or build step is needed.
 - Start the game, then select **Start 30-second round** when the team is ready.
 - Tap any word to mark it correct (or tap it again to undo). Each correct guess
   earns one point. The words appear only after the timer starts.
-- Each round draws one random word from each of five difficulty levels. Each
-  level has 5,000 words, and prompts are not repeated until that level’s pool
-  has been used.
+- Each round draws two random words from level 1, two from level 2, and one from
+  level 3 in `word_lists_6000_clean.json`. A word won’t repeat at its level
+  until that level’s list has been used.
 - When time is up, answers are locked. Select **Edit answers** to correct any
   mistakes, then **Done editing** before moving on.
 - Teams and speakers take turns automatically. The game is saved on this browser
   and device, including across refreshes; the timer keeps running while away.
   Clearing browser data removes the saved game.
 
-The word pools are adapted from [FrequencyWords](https://github.com/hermitdave/FrequencyWords)
-and [WordNet 3.0](https://wordnet.princeton.edu/), with source and license details
-in `word-pools.js`. The pool data is licensed under CC BY-SA 4.0.
+Run the game from a web server so the browser can load the JSON word lists.

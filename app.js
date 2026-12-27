@@ -1,4 +1,14 @@
-const wordPools = window.wordPools;
+fetch("./word_lists_6000_clean.json")
+  .then((response) => {
+    if (!response.ok) throw new Error("Word lists could not be loaded.");
+    return response.json();
+  })
+  .then((lists) => {
+    const wordPools = [lists.level_1_easy, lists.level_2_medium, lists.level_3_challenging];
+    if (wordPools.some((pool) => !Array.isArray(pool) || pool.length < 2 ||
+        !pool.every((word) => typeof word === "string" && word.trim()))) {
+      throw new Error("Word lists have an invalid format.");
+    }
 const ROUND_SECONDS = 30;
 const teamColors = ["#ee765a", "#7189e9", "#a57bcc", "#49a98a", "#dd9e42", "#d45d91"];
 const state = {
@@ -283,19 +293,26 @@ function prepareRound() {
   const teamTurns = Math.floor((state.round - 1) / state.teams.length);
   state.activePlayer = teamTurns % state.teams[state.activeTeam].players.length;
   const usedWords = new Set(state.usedWords);
-  state.words = Array.from({ length: 5 }, (_, level) => {
+  const roundWords = [];
+  state.words = [0, 0, 1, 1, 2].map((level) => {
     const candidates = wordPools[level];
-    let available = candidates.filter((word) => !usedWords.has(word));
+    const usedKey = (word) => `${level}:${word}`;
+    let available = candidates.filter((word) => !usedWords.has(usedKey(word)) && !roundWords.includes(usedKey(word)));
     if (available.length === 0) {
-      const poolWords = new Set(candidates);
-      state.usedWords = state.usedWords.filter((word) => !poolWords.has(word));
-      poolWords.forEach((word) => usedWords.delete(word));
-      available = candidates;
+      const prefix = `${level}:`;
+      state.usedWords = state.usedWords.filter((key) => !key.startsWith(prefix) || roundWords.includes(key));
+      candidates.forEach((word) => {
+        const key = usedKey(word);
+        if (!roundWords.includes(key)) usedWords.delete(key);
+      });
+      available = candidates.filter((word) => !usedWords.has(usedKey(word)) && !roundWords.includes(usedKey(word)));
     }
     const selected = available[Math.floor(Math.random() * available.length)];
-    state.usedWords.push(selected);
-    usedWords.add(selected);
-    return { word: selected, guessed: false };
+    const selectedKey = usedKey(selected);
+    state.usedWords.push(selectedKey);
+    usedWords.add(selectedKey);
+    roundWords.push(selectedKey);
+    return { word: selected, level: level + 1, guessed: false };
   });
   state.guessed = 0;
   state.seconds = ROUND_SECONDS;
@@ -337,13 +354,14 @@ function renderWordList() {
     const level = document.createElement("span");
     level.className = "word-level";
     const levelText = document.createElement("span");
-    levelText.textContent = `LEVEL ${index + 1}`;
+    const difficulty = entry.level ?? [1, 1, 2, 2, 3][index];
+    levelText.textContent = `LEVEL ${difficulty}`;
     const dots = document.createElement("span");
     dots.className = "level-dots";
     dots.setAttribute("aria-hidden", "true");
-    for (let dot = 0; dot < 5; dot += 1) {
+    for (let dot = 0; dot < 3; dot += 1) {
       const marker = document.createElement("i");
-      if (dot <= index) marker.className = "active";
+      if (dot < difficulty) marker.className = "active";
       dots.append(marker);
     }
     level.append(levelText, dots);
@@ -480,4 +498,10 @@ if (state.phase !== "setup") {
       renderWordList();
     }
   }
+    })
+    .catch(() => {
+      const message = document.querySelector("#setup-message");
+      message.textContent = "Couldn’t load the word lists. Please reload when the game is online.";
+      message.setAttribute("role", "alert");
+    });
 }

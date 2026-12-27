@@ -352,7 +352,8 @@ function showRoundSummary() {
   elements.roundCardLabel.textContent = "ROUND COMPLETE";
   elements.roundCardTitle.textContent = "Time’s up!";
   elements.roundInstruction.textContent = `${teamName(state.activeTeam)} got ${state.guessed} ${state.guessed === 1 ? "word" : "words"}. Answers are locked.`;
-  elements.roundFeedback.textContent = `Score: ${state.teams[state.activeTeam].score} points`;
+  const score = state.teams[state.activeTeam].score;
+  elements.roundFeedback.textContent = `Score: ${score} ${score === 1 ? "point" : "points"}`;
   elements.editAnswers.hidden = false;
   elements.saveAnswers.hidden = true;
   elements.nextRound.hidden = false;

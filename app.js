@@ -146,18 +146,13 @@ function renderRoster() {
       const name = document.createElement("span");
       name.className = "player-row-name";
       name.textContent = player.name;
-      const selector = document.createElement("select");
+      const selector = document.createElement("button");
       selector.className = "player-team-select";
+      selector.type = "button";
       selector.setAttribute("aria-label", `Move ${player.name} to another team`);
       selector.title = "Move player to another team";
-      ["↔"].forEach((label) => {
-        const option = document.createElement("option");
-        option.value = "switch";
-        option.textContent = label;
-        option.setAttribute("aria-label", "Switch team");
-        selector.append(option);
-      });
-      selector.addEventListener("change", () => movePlayer(index, playerIndex));
+      selector.textContent = "↔";
+      selector.addEventListener("click", () => movePlayer(index, playerIndex));
       const remove = document.createElement("button");
       remove.className = "player-remove";
       remove.type = "button";

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f5f0">
+    <meta name="description" content="A 30-second team word guessing game.">
+    <title>30 Seconds — The word game</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="word-pools.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="30 Seconds home">
+          <span class="brand-mark" aria-hidden="true">30</span>
+          <span>seconds<span class="brand-period">.</span></span>
+        </a>
+        <span class="top-note">THE QUICK-FIRE WORD GAME</span>
+      </header>
+      <p class="storage-warning" id="storage-warning" role="status" hidden>Saving is unavailable in this browser. Your game may be lost if you refresh.</p>
+
+      <section class="screen setup-screen" id="setup-screen" aria-labelledby="setup-title">
+        <div class="intro">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> MADE FOR GOOD COMPANY</p>
+          <h1 id="setup-title">Big clues.<br><span>Little time.</span></h1>
+          <p class="intro-copy">Describe the words. Dodge the obvious. Get your team guessing before the clock runs out.</p>
+        </div>
+
+        <section class="setup-card" aria-label="Set up your game">
+          <div class="card-heading">
+            <div>
+              <p class="step-label">FIRST THINGS FIRST</p>
+              <h2>Build your teams</h2>
+            </div>
+            <span class="player-count" id="player-count">0 PLAYERS</span>
+          </div>
+
+          <form class="add-player-form" id="add-player-form">
+            <label class="sr-only" for="player-name">Player name</label>
+            <input id="player-name" name="player" type="text" maxlength="30" placeholder="Add a player name…" autocomplete="off" required>
+            <button class="button button-dark add-button" type="submit"><span aria-hidden="true">+</span> Add player</button>
+          </form>
+          <p class="form-hint">Players are balanced as you add them. Choose a team beside their name to move them.</p>
+
+          <div class="roster-grid" id="roster-grid"></div>
+          <div class="team-actions">
+            <button class="button button-quiet" id="add-team" type="button">+ Add team</button>
+          </div>
+
+          <div class="setup-footer">
+            <span class="round-note"><span aria-hidden="true">◷</span> 30 seconds · 5 words · 1 point each</span>
+            <button class="button button-primary" id="start-game" type="button" disabled>Let’s play <span aria-hidden="true">→</span></button>
+          </div>
+          <p class="validation-message" id="setup-message" aria-live="polite"></p>
+        </section>
+      </section>
+
+      <section class="screen game-screen" id="game-screen" aria-labelledby="game-title" hidden>
+        <div class="game-heading">
+          <div>
+            <button class="text-button" id="back-to-setup" type="button">← Edit teams</button>
+            <p class="eyebrow"><span class="eyebrow-dot"></span> ROUND <span id="round-number">1</span></p>
+            <h1 id="game-title"><span id="speaker-name">Player</span>’s turn <span class="heading-divider">|</span> <span id="active-team-name">The Comets</span></h1>
+          </div>
+          <div class="timer" id="timer" aria-label="30 seconds remaining">
+            <svg class="timer-ring" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="timer-track" cx="50" cy="50" r="44"></circle>
+              <circle class="timer-progress" id="timer-progress" cx="50" cy="50" r="44"></circle>
+            </svg>
+            <span id="timer-value">30</span>
+            <small>SECONDS</small>
+          </div>
+        </div>
+
+        <section class="round-card" aria-label="Words for this round">
+          <div class="round-card-header">
+            <div>
+              <p class="step-label" id="round-card-label">UP NEXT</p>
+              <h2 id="round-card-title">Ready when you are?</h2>
+            </div>
+            <span class="word-progress" id="word-progress">0 / 5 GUESSED</span>
+          </div>
+          <p class="round-instruction" id="round-instruction">The words will appear when the timer starts.</p>
+          <ol class="word-list" id="word-list"></ol>
+          <section class="scoreboard" aria-label="Scoreboard">
+            <div class="scoreboard-title"><span>THE SCOREBOARD</span><span id="scoreboard-round">ROUND 1</span></div>
+            <div class="scoreboard-teams" id="scoreboard-teams"></div>
+          </section>
+          <div class="round-actions">
+            <p class="round-feedback" id="round-feedback" aria-live="polite"></p>
+            <div class="action-buttons">
+              <button class="button button-primary button-start-round" id="start-round" type="button">Start 30-second round <span aria-hidden="true">→</span></button>
+              <button class="button button-quiet" id="edit-answers" type="button" hidden>Edit answers</button>
+              <button class="button button-primary" id="save-answers" type="button" hidden>Done editing</button>
+              <button class="button button-primary" id="next-round" type="button" hidden>Next team <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </section>
+      </section>
+      <footer class="page-footer"><span>© <span id="copyright-year">2026</span> Anglim Software</span></footer>
+    </main>
+  </body>
+</html>

@@ -35,6 +35,20 @@
             <span class="player-count" id="player-count">0 PLAYERS</span>
           </div>
 
+          <fieldset class="difficulty-picker">
+            <legend>CHOOSE YOUR WORD DECK</legend>
+            <div class="difficulty-options">
+              <label class="difficulty-option">
+                <input type="radio" name="deck-difficulty" value="easy" checked>
+                <span><strong>Easygoing</strong><small>Familiar words, lighter challenge</small></span>
+              </label>
+              <label class="difficulty-option">
+                <input type="radio" name="deck-difficulty" value="hard">
+                <span><strong>Challenge</strong><small>Familiar words, trickier clues</small></span>
+              </label>
+            </div>
+          </fieldset>
+
           <form class="add-player-form" id="add-player-form">
             <label class="sr-only" for="player-name">Player name</label>
             <input id="player-name" name="player" type="text" maxlength="30" placeholder="Add a player name…" autocomplete="off" required>

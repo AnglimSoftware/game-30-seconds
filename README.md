@@ -9,6 +9,7 @@ Open `index.html` in a modern browser. No installation or build step is needed.
 
 - Add teams and players, then use the dropdown beside a player to change teams.
   At least two teams are needed, with at least one player on each.
+- Choose the **Easygoing** or **Challenge** word deck before starting.
 - Start the game, then select **Start 30-second round** when the team is ready.
 - Tap any word to mark it correct (or tap it again to undo). Each correct guess
   earns one point. The words appear only after the timer starts.

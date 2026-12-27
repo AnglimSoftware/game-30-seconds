@@ -1,33 +1,65 @@
-const wordDecks = [
-  [
-    { word: "Pancake", difficulty: "Easy" },
-    { word: "Lighthouse", difficulty: "Getting there" },
-    { word: "Photosynthesis", difficulty: "Tricky" },
-    { word: "Déjà vu", difficulty: "Hard" },
-    { word: "Schadenfreude", difficulty: "Expert" },
+const wordDecks = {
+  easy: [
+    [
+      { word: "Pancake", difficulty: "Easy" },
+      { word: "Lighthouse", difficulty: "Getting there" },
+      { word: "Photosynthesis", difficulty: "Tricky" },
+      { word: "Roller coaster", difficulty: "Challenging" },
+      { word: "Time machine", difficulty: "Stretch" },
+    ],
+    [
+      { word: "Toothbrush", difficulty: "Easy" },
+      { word: "Hot air balloon", difficulty: "Getting there" },
+      { word: "Gravity", difficulty: "Tricky" },
+      { word: "Pirate ship", difficulty: "Challenging" },
+      { word: "Fire-breathing dragon", difficulty: "Stretch" },
+    ],
+    [
+      { word: "Watermelon", difficulty: "Easy" },
+      { word: "Traffic jam", difficulty: "Getting there" },
+      { word: "Eclipse", difficulty: "Tricky" },
+      { word: "Treasure map", difficulty: "Challenging" },
+      { word: "Invisible cloak", difficulty: "Stretch" },
+    ],
+    [
+      { word: "Sunglasses", difficulty: "Easy" },
+      { word: "Sleeping bag", difficulty: "Getting there" },
+      { word: "Ecosystem", difficulty: "Tricky" },
+      { word: "Haunted house", difficulty: "Challenging" },
+      { word: "Underwater city", difficulty: "Stretch" },
+    ],
   ],
-  [
-    { word: "Toothbrush", difficulty: "Easy" },
-    { word: "Hot air balloon", difficulty: "Getting there" },
-    { word: "Gravity", difficulty: "Tricky" },
-    { word: "The butterfly effect", difficulty: "Hard" },
-    { word: "Nostalgia", difficulty: "Expert" },
+  hard: [
+    [
+      { word: "Pancake", difficulty: "Easy" },
+      { word: "Lighthouse", difficulty: "Getting there" },
+      { word: "Photosynthesis", difficulty: "Tricky" },
+      { word: "Roller coaster", difficulty: "Challenging" },
+      { word: "Black hole", difficulty: "Stretch" },
+    ],
+    [
+      { word: "Toothbrush", difficulty: "Easy" },
+      { word: "Hot air balloon", difficulty: "Getting there" },
+      { word: "Gravity", difficulty: "Tricky" },
+      { word: "Escape room", difficulty: "Challenging" },
+      { word: "Time machine", difficulty: "Stretch" },
+    ],
+    [
+      { word: "Watermelon", difficulty: "Easy" },
+      { word: "Traffic jam", difficulty: "Getting there" },
+      { word: "Eclipse", difficulty: "Tricky" },
+      { word: "The Great Wall of China", difficulty: "Challenging" },
+      { word: "Submarine", difficulty: "Stretch" },
+    ],
+    [
+      { word: "Sunglasses", difficulty: "Easy" },
+      { word: "Sleeping bag", difficulty: "Getting there" },
+      { word: "Ecosystem", difficulty: "Tricky" },
+      { word: "The Statue of Liberty", difficulty: "Challenging" },
+      { word: "The solar system", difficulty: "Stretch" },
+    ],
   ],
-  [
-    { word: "Watermelon", difficulty: "Easy" },
-    { word: "Traffic jam", difficulty: "Getting there" },
-    { word: "Eclipse", difficulty: "Tricky" },
-    { word: "A blessing in disguise", difficulty: "Hard" },
-    { word: "Serendipity", difficulty: "Expert" },
-  ],
-  [
-    { word: "Sunglasses", difficulty: "Easy" },
-    { word: "Sleeping bag", difficulty: "Getting there" },
-    { word: "Ecosystem", difficulty: "Tricky" },
-    { word: "The elephant in the room", difficulty: "Hard" },
-    { word: "Ephemeral", difficulty: "Expert" },
-  ],
-];
+};
 
 const ROUND_SECONDS = 30;
 const teamColors = ["#ee765a", "#7189e9", "#a57bcc", "#49a98a", "#dd9e42", "#d45d91"];
@@ -36,6 +68,7 @@ const state = {
     { name: "The Comets", players: [], score: 0 },
     { name: "The Rockets", players: [], score: 0 },
   ],
+  deckDifficulty: "easy",
   round: 0,
   activeTeam: 0,
   activePlayer: 0,
@@ -97,6 +130,12 @@ document.querySelector("#add-team").addEventListener("click", () => {
   state.teams.push({ name: `Team ${state.teams.length + 1}`, players: [], score: 0 });
   renderRoster();
   elements.rosterGrid.lastElementChild.querySelector("input").focus();
+});
+
+document.querySelectorAll('input[name="deck-difficulty"]').forEach((option) => {
+  option.addEventListener("change", () => {
+    if (option.checked) state.deckDifficulty = option.value;
+  });
 });
 
 elements.startGame.addEventListener("click", () => {
@@ -238,7 +277,8 @@ function prepareRound() {
   state.activeTeam = (state.round - 1) % state.teams.length;
   const teamTurns = Math.floor((state.round - 1) / state.teams.length);
   state.activePlayer = teamTurns % state.teams[state.activeTeam].players.length;
-  state.words = wordDecks[(state.round - 1) % wordDecks.length].map((entry) => ({ ...entry, guessed: false }));
+  const decks = wordDecks[state.deckDifficulty];
+  state.words = decks[(state.round - 1) % decks.length].map((entry) => ({ ...entry, guessed: false }));
   state.guessed = 0;
   state.seconds = ROUND_SECONDS;
   state.phase = "ready";

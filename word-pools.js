@@ -1,4 +1,4 @@
-fetch("./word_lists_6000_clean.json")
+fetch("./word_lists_6000_fixed.json")
   .then((response) => {
     if (!response.ok) throw new Error("Word lists could not be loaded.");
     return response.json();

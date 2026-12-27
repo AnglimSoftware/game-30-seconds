@@ -1,4 +1,6 @@
-fetch("./word-lists.json")
+const assetVersion = new URL(document.currentScript.src).search;
+
+fetch(`./word-lists.json${assetVersion}`)
   .then((response) => {
     if (!response.ok) throw new Error("Word lists could not be loaded.");
     return response.json();
@@ -11,7 +13,7 @@ fetch("./word-lists.json")
     }
     window.wordPools = wordPools;
     const app = document.createElement("script");
-    app.src = "./app.js";
+    app.src = `./app.js${assetVersion}`;
     document.body.append(app);
   })
   .catch(() => {

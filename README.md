@@ -23,3 +23,7 @@ Open `index.html` in a modern browser. No installation or build step is needed.
   Clearing browser data removes the saved game.
 
 Run the game from a web server so the browser can load the JSON word lists.
+
+When releasing changes, update the matching `v` values on the stylesheet and
+script URLs in `index.html`. The script passes that version to the other assets
+so browsers load files from the same release.

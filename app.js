@@ -69,6 +69,7 @@ const state = {
     { name: "The Rockets", players: [], score: 0 },
   ],
   deckDifficulty: "easy",
+  playerDraft: "",
   round: 0,
   activeTeam: 0,
   activePlayer: 0,
@@ -88,6 +89,7 @@ const elements = {
   playerCount: document.querySelector("#player-count"),
   startGame: document.querySelector("#start-game"),
   setupMessage: document.querySelector("#setup-message"),
+  storageWarning: document.querySelector("#storage-warning"),
   roundNumber: document.querySelector("#round-number"),
   activeTeamName: document.querySelector("#active-team-name"),
   speakerName: document.querySelector("#speaker-name"),
@@ -110,6 +112,55 @@ const elements = {
 
 const teamName = (index) => state.teams[index].name.trim() || `Team ${index + 1}`;
 const playerTotal = () => state.teams.reduce((total, team) => total + team.players.length, 0);
+const STORAGE_KEY = "30-seconds-game-v1";
+
+function saveGame() {
+  try {
+    const { timerId, ...game } = state;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(game));
+    elements.storageWarning.hidden = true;
+  } catch {
+    elements.storageWarning.hidden = false;
+  }
+}
+
+function restoreGame() {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    elements.storageWarning.hidden = false;
+    return;
+  }
+  if (!saved) return;
+  const phases = ["setup", "ready", "playing", "finished", "editing"];
+  const validTeams = Array.isArray(saved.teams) && saved.teams.length >= 2 && saved.teams.every((team) =>
+    team && typeof team.name === "string" && Array.isArray(team.players) &&
+    team.players.every((player) => player && typeof player.name === "string") &&
+    Number.isSafeInteger(team.score) && team.score >= 0);
+  const validRound = Number.isSafeInteger(saved.round) && saved.round >= 0 &&
+    Number.isSafeInteger(saved.activeTeam) && saved.activeTeam >= 0 &&
+    Number.isSafeInteger(saved.activePlayer) && saved.activePlayer >= 0 &&
+    Number.isFinite(saved.seconds) && saved.seconds >= 0 && saved.seconds <= ROUND_SECONDS &&
+    Number.isFinite(saved.deadline);
+  const validWords = Array.isArray(saved.words) && saved.words.every((entry) =>
+    entry && typeof entry.word === "string" && typeof entry.guessed === "boolean");
+  if (!validTeams || !phases.includes(saved.phase) || !Object.hasOwn(wordDecks, saved.deckDifficulty) ||
+      typeof saved.playerDraft !== "string" || !validRound || !validWords ||
+      !Number.isSafeInteger(saved.guessed) || saved.guessed !== saved.words.filter((word) => word.guessed).length) return;
+  if (saved.phase !== "setup" && (saved.round < 1 || saved.words.length !== 5 ||
+      saved.teams.some((team) => team.players.length === 0) || saved.activeTeam >= saved.teams.length ||
+      saved.activePlayer >= saved.teams[saved.activeTeam].players.length ||
+      saved.teams[saved.activeTeam].score < saved.guessed ||
+      (saved.phase === "playing" && saved.deadline <= 0))) return;
+  const { teams, deckDifficulty, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase } = saved;
+  Object.assign(state, { teams, deckDifficulty, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase });
+}
+
+elements.playerName.addEventListener("input", () => {
+  state.playerDraft = elements.playerName.value;
+  saveGame();
+});
 
 document.querySelector("#add-player-form").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -122,19 +173,25 @@ document.querySelector("#add-player-form").addEventListener("submit", (event) =>
     team.players.length < state.teams[best].players.length ? index : best, 0);
   state.teams[destination].players.push({ name });
   elements.playerName.value = "";
+  state.playerDraft = "";
   renderRoster();
+  saveGame();
   elements.playerName.focus();
 });
 
 document.querySelector("#add-team").addEventListener("click", () => {
   state.teams.push({ name: `Team ${state.teams.length + 1}`, players: [], score: 0 });
   renderRoster();
+  saveGame();
   elements.rosterGrid.lastElementChild.querySelector("input").focus();
 });
 
 document.querySelectorAll('input[name="deck-difficulty"]').forEach((option) => {
   option.addEventListener("change", () => {
-    if (option.checked) state.deckDifficulty = option.value;
+    if (option.checked) {
+      state.deckDifficulty = option.value;
+      saveGame();
+    }
   });
 });
 
@@ -150,10 +207,12 @@ elements.startGame.addEventListener("click", () => {
 document.querySelector("#back-to-setup").addEventListener("click", () => {
   clearInterval(state.timerId);
   state.phase = "setup";
+  state.deadline = 0;
   document.body.classList.remove("time-up");
   elements.gameScreen.hidden = true;
   elements.setupScreen.hidden = false;
   renderRoster();
+  saveGame();
 });
 
 elements.startRound.addEventListener("click", startTimer);
@@ -168,6 +227,7 @@ elements.editAnswers.addEventListener("click", () => {
   elements.nextRound.hidden = true;
   elements.saveAnswers.hidden = false;
   renderWordList();
+  saveGame();
   elements.saveAnswers.focus();
 });
 elements.saveAnswers.addEventListener("click", () => {
@@ -199,6 +259,7 @@ function renderRoster() {
     input.setAttribute("aria-label", `Team ${index + 1} name`);
     input.addEventListener("input", () => {
       team.name = input.value;
+      saveGame();
       elements.rosterGrid.querySelectorAll(`option[data-team-index="${index}"]`).forEach((option) => {
         option.textContent = teamName(index);
       });
@@ -217,6 +278,7 @@ function renderRoster() {
         if (team.players.length > 0) return;
         state.teams.splice(index, 1);
         renderRoster();
+        saveGame();
       });
       header.append(removeTeam);
     }
@@ -246,6 +308,7 @@ function renderRoster() {
         const [moved] = team.players.splice(playerIndex, 1);
         state.teams[Number(selector.value)].players.push(moved);
         renderRoster();
+        saveGame();
       });
       const remove = document.createElement("button");
       remove.className = "player-remove";
@@ -255,6 +318,7 @@ function renderRoster() {
       remove.addEventListener("click", () => {
         team.players.splice(playerIndex, 1);
         renderRoster();
+        saveGame();
       });
       item.append(name, selector, remove);
       list.append(item);
@@ -282,6 +346,7 @@ function prepareRound() {
   state.guessed = 0;
   state.seconds = ROUND_SECONDS;
   state.phase = "ready";
+  state.deadline = 0;
   updateTimer();
   elements.activeTeamName.textContent = teamName(state.activeTeam);
   elements.speakerName.textContent = state.teams[state.activeTeam].players[state.activePlayer].name;
@@ -297,6 +362,7 @@ function prepareRound() {
   elements.editAnswers.hidden = true;
   elements.saveAnswers.hidden = true;
   elements.nextRound.hidden = true;
+  saveGame();
   elements.startRound.focus();
 }
 
@@ -330,14 +396,7 @@ function renderWordList() {
     const word = document.createElement("span");
     word.className = "word-text";
     word.textContent = entry.word;
-    const difficulty = document.createElement("span");
-    difficulty.className = "word-difficulty";
-    difficulty.textContent = entry.difficulty;
-    const status = document.createElement("span");
-    status.className = "word-status";
-    status.setAttribute("aria-hidden", "true");
-    status.textContent = entry.guessed ? "✓" : "○";
-    button.append(level, word, difficulty, status);
+    button.append(word, level);
     button.addEventListener("click", () => toggleWord(index));
     item.append(button);
     return item;
@@ -354,13 +413,14 @@ function startTimer() {
   elements.roundInstruction.textContent = "Tap any word when your team guesses it. Tap again to undo.";
   elements.startRound.hidden = true;
   renderWordList();
+  saveGame();
   elements.wordList.querySelector("button").focus();
   state.timerId = setInterval(tick, 200);
 }
 
 function tick() {
   if (state.phase !== "playing") return;
-  state.seconds = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+  state.seconds = Math.min(ROUND_SECONDS, Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000)));
   updateTimer();
   if (state.seconds === 0) showRoundSummary();
 }
@@ -379,6 +439,8 @@ function toggleWord(index) {
   state.teams[state.activeTeam].score += change;
   renderWordList();
   renderScoreboard();
+  if (state.phase === "editing") updateRoundFeedback();
+  saveGame();
   elements.wordList.children[index].querySelector("button").focus();
 }
 
@@ -392,13 +454,19 @@ function showRoundSummary() {
   elements.roundCardLabel.textContent = "ROUND COMPLETE";
   elements.roundCardTitle.textContent = "Time’s up!";
   elements.roundInstruction.textContent = `${teamName(state.activeTeam)} got ${state.guessed} ${state.guessed === 1 ? "word" : "words"}. Answers are locked.`;
-  const score = state.teams[state.activeTeam].score;
-  elements.roundFeedback.textContent = `Score: ${score} ${score === 1 ? "point" : "points"}`;
+  updateRoundFeedback();
+  elements.startRound.hidden = true;
   elements.editAnswers.hidden = false;
   elements.saveAnswers.hidden = true;
   elements.nextRound.hidden = false;
   elements.nextRound.textContent = `Next up: ${teamName((state.activeTeam + 1) % state.teams.length)} →`;
+  saveGame();
   elements.editAnswers.focus();
+}
+
+function updateRoundFeedback() {
+  const score = state.teams[state.activeTeam].score;
+  elements.roundFeedback.textContent = `Score: ${score} ${score === 1 ? "point" : "points"}`;
 }
 
 function updateTimer() {
@@ -426,4 +494,41 @@ function renderScoreboard() {
   }));
 }
 
+restoreGame();
+elements.playerName.value = state.playerDraft;
+document.querySelector(`input[name="deck-difficulty"][value="${state.deckDifficulty}"]`).checked = true;
 renderRoster();
+if (state.phase !== "setup") {
+  elements.setupScreen.hidden = true;
+  elements.gameScreen.hidden = false;
+  elements.activeTeamName.textContent = teamName(state.activeTeam);
+  elements.speakerName.textContent = state.teams[state.activeTeam].players[state.activePlayer].name;
+  elements.roundNumber.textContent = state.round;
+  elements.scoreboardRound.textContent = `ROUND ${state.round}`;
+  renderScoreboard();
+  updateTimer();
+  if (state.phase === "ready") {
+    renderWordList();
+  } else if (state.phase === "finished") {
+    showRoundSummary();
+  } else {
+    elements.startRound.hidden = true;
+    if (state.phase === "playing") {
+      elements.roundCardLabel.textContent = "YOUR WORDS";
+      elements.roundCardTitle.textContent = "Describe. Don’t say it.";
+      elements.roundInstruction.textContent = "Tap any word when your team guesses it. Tap again to undo.";
+      tick();
+      if (state.phase === "playing") {
+        renderWordList();
+        state.timerId = setInterval(tick, 200);
+      }
+    } else {
+      elements.roundCardLabel.textContent = "ROUND COMPLETE";
+      elements.roundCardTitle.textContent = "Edit answers";
+      elements.roundInstruction.textContent = "Tap any word to correct the score, then select Done editing.";
+      elements.saveAnswers.hidden = false;
+      updateRoundFeedback();
+      renderWordList();
+    }
+  }
+}

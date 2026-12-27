@@ -1,10 +1,10 @@
-fetch("./word_lists_6000_fixed.json")
+fetch("./word-lists.json")
   .then((response) => {
     if (!response.ok) throw new Error("Word lists could not be loaded.");
     return response.json();
   })
   .then((lists) => {
-    const wordPools = [lists.level_1_easy, lists.level_2_medium, lists.level_3_challenging];
+    const wordPools = [lists.Easy, lists.Medium, lists.Challenging];
     if (wordPools.some((pool) => !Array.isArray(pool) || pool.length < 2 ||
         !pool.every((word) => typeof word === "string" && word.trim()))) {
       throw new Error("Word lists have an invalid format.");

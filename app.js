@@ -341,24 +341,10 @@ function renderWordList() {
     button.className = `word-item${entry.guessed ? " is-guessed" : ""}`;
     button.disabled = !editable;
     button.setAttribute("aria-pressed", String(entry.guessed));
-    const level = document.createElement("span");
-    level.className = "word-level";
-    const levelText = document.createElement("span");
-    const difficulty = entry.level ?? [1, 1, 2, 2, 3][index];
-    levelText.textContent = `LEVEL ${difficulty}`;
-    const dots = document.createElement("span");
-    dots.className = "level-dots";
-    dots.setAttribute("aria-hidden", "true");
-    for (let dot = 0; dot < 3; dot += 1) {
-      const marker = document.createElement("i");
-      if (dot < difficulty) marker.className = "active";
-      dots.append(marker);
-    }
-    level.append(levelText, dots);
     const word = document.createElement("span");
     word.className = "word-text";
     word.textContent = entry.word;
-    button.append(word, level);
+    button.append(word);
     button.addEventListener("click", () => toggleWord(index));
     item.append(button);
     return item;

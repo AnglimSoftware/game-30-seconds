@@ -148,10 +148,6 @@ h1, h2 { font-family: var(--font-display); }
 .word-item.is-current { border-color: #d8e79c; background: #fbfdf4; }
 .word-item.is-guessed { border-color: #e9efda; background: #f7f9f0; }
 .word-item.is-skipped { opacity: .52; }
-.word-level { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 5px; color: #66685f; font-size: 11px; font-weight: 700; letter-spacing: .7px; white-space: nowrap; }
-.level-dots { display: inline-flex; gap: 2px; }
-.level-dots i { width: 4px; height: 4px; border-radius: 50%; background: #dedfd5; }
-.level-dots i.active { background: #a9c83e; }
 .word-text { min-width: 0; overflow-wrap: anywhere; font: 700 clamp(24px, 4vw, 32px)/1.15 var(--font-display); }
 .is-guessed .word-text::after { content: " ✓"; color: #608318; }
 .is-skipped .word-status { color: #bc8b7c; }

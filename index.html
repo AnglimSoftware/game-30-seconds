@@ -75,8 +75,7 @@
           <div>
             <button class="text-button" id="back-to-setup" type="button">← Edit teams</button>
             <p class="eyebrow"><span class="eyebrow-dot"></span> ROUND <span id="round-number">1</span></p>
-            <h1 id="game-title">Your turn, <span id="active-team-name">The Comets</span></h1>
-            <p class="turn-subtitle">Hand the words to <strong id="speaker-name">Player</strong>. Your team has 30 seconds to guess.</p>
+            <h1 id="game-title"><span id="speaker-name">Player</span>’s turn <span class="heading-divider">|</span> <span id="active-team-name">The Comets</span></h1>
           </div>
           <div class="timer" id="timer" aria-label="30 seconds remaining">
             <svg class="timer-ring" viewBox="0 0 100 100" aria-hidden="true">
@@ -98,6 +97,10 @@
           </div>
           <p class="round-instruction" id="round-instruction">The words will appear when the timer starts.</p>
           <ol class="word-list" id="word-list"></ol>
+          <section class="scoreboard" aria-label="Scoreboard">
+            <div class="scoreboard-title"><span>THE SCOREBOARD</span><span id="scoreboard-round">ROUND 1</span></div>
+            <div class="scoreboard-teams" id="scoreboard-teams"></div>
+          </section>
           <div class="round-actions">
             <p class="round-feedback" id="round-feedback" aria-live="polite"></p>
             <div class="action-buttons">
@@ -107,11 +110,6 @@
               <button class="button button-primary" id="next-round" type="button" hidden>Next team <span aria-hidden="true">→</span></button>
             </div>
           </div>
-        </section>
-
-        <section class="scoreboard" aria-label="Scoreboard">
-          <div class="scoreboard-title"><span>THE SCOREBOARD</span><span id="scoreboard-round">ROUND 1</span></div>
-          <div class="scoreboard-teams" id="scoreboard-teams"></div>
         </section>
       </section>
       <footer class="page-footer"><span>Good clues only. No spelling it out.</span><span>MADE FOR GAME NIGHT <span aria-hidden="true">✳</span></span></footer>

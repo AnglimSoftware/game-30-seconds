@@ -74,6 +74,7 @@ const state = {
   activeTeam: 0,
   activePlayer: 0,
   words: [],
+  usedWords: [],
   guessed: 0,
   seconds: ROUND_SECONDS,
   deadline: 0,
@@ -114,6 +115,14 @@ const teamName = (index) => state.teams[index].name.trim() || `Team ${index + 1}
 const playerTotal = () => state.teams.reduce((total, team) => total + team.players.length, 0);
 const STORAGE_KEY = "30-seconds-game-v1";
 
+function setGamePhase(phase) {
+  state.phase = phase;
+  elements.gameScreen.classList.toggle("is-playing", phase === "playing");
+  elements.gameScreen.classList.toggle("is-finished", phase === "finished");
+  elements.gameScreen.classList.toggle("is-editing", phase === "editing");
+  document.querySelector("#back-to-setup").hidden = phase === "playing";
+}
+
 function saveGame() {
   try {
     const { timerId, ...game } = state;
@@ -147,14 +156,18 @@ function restoreGame() {
     entry && typeof entry.word === "string" && typeof entry.guessed === "boolean");
   if (!validTeams || !phases.includes(saved.phase) || !Object.hasOwn(wordDecks, saved.deckDifficulty) ||
       typeof saved.playerDraft !== "string" || !validRound || !validWords ||
-      !Number.isSafeInteger(saved.guessed) || saved.guessed !== saved.words.filter((word) => word.guessed).length) return;
+      !Number.isSafeInteger(saved.guessed) || saved.guessed !== saved.words.filter((word) => word.guessed).length ||
+      (saved.usedWords !== undefined && (!Array.isArray(saved.usedWords) || saved.usedWords.some((word) => typeof word !== "string")))) return;
   if (saved.phase !== "setup" && (saved.round < 1 || saved.words.length !== 5 ||
       saved.teams.some((team) => team.players.length === 0) || saved.activeTeam >= saved.teams.length ||
       saved.activePlayer >= saved.teams[saved.activeTeam].players.length ||
       saved.teams[saved.activeTeam].score < saved.guessed ||
       (saved.phase === "playing" && saved.deadline <= 0))) return;
   const { teams, deckDifficulty, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase } = saved;
-  Object.assign(state, { teams, deckDifficulty, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase });
+  Object.assign(state, {
+    teams, deckDifficulty, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase,
+    usedWords: saved.usedWords ?? saved.words.map((entry) => entry.word),
+  });
 }
 
 elements.playerName.addEventListener("input", () => {
@@ -206,7 +219,7 @@ elements.startGame.addEventListener("click", () => {
 
 document.querySelector("#back-to-setup").addEventListener("click", () => {
   clearInterval(state.timerId);
-  state.phase = "setup";
+  setGamePhase("setup");
   state.deadline = 0;
   document.body.classList.remove("time-up");
   elements.gameScreen.hidden = true;
@@ -219,7 +232,7 @@ elements.startRound.addEventListener("click", startTimer);
 elements.nextRound.addEventListener("click", prepareRound);
 elements.editAnswers.addEventListener("click", () => {
   if (state.phase !== "finished") return;
-  state.phase = "editing";
+  setGamePhase("editing");
   document.body.classList.remove("time-up");
   elements.roundCardTitle.textContent = "Edit answers";
   elements.roundInstruction.textContent = "Tap any word to correct the score, then select Done editing.";
@@ -342,10 +355,20 @@ function prepareRound() {
   const teamTurns = Math.floor((state.round - 1) / state.teams.length);
   state.activePlayer = teamTurns % state.teams[state.activeTeam].players.length;
   const decks = wordDecks[state.deckDifficulty];
-  state.words = decks[(state.round - 1) % decks.length].map((entry) => ({ ...entry, guessed: false }));
+  state.words = Array.from({ length: 5 }, (_, level) => {
+    const candidates = [...new Map(decks.map((deck) => [deck[level].word, deck[level]])).values()];
+    let available = candidates.filter((entry) => !state.usedWords.includes(entry.word));
+    if (available.length === 0) {
+      state.usedWords = state.usedWords.filter((word) => !candidates.some((entry) => entry.word === word));
+      available = candidates;
+    }
+    const selected = available[Math.floor(Math.random() * available.length)];
+    state.usedWords.push(selected.word);
+    return { ...selected, guessed: false };
+  });
   state.guessed = 0;
   state.seconds = ROUND_SECONDS;
-  state.phase = "ready";
+  setGamePhase("ready");
   state.deadline = 0;
   updateTimer();
   elements.activeTeamName.textContent = teamName(state.activeTeam);
@@ -406,11 +429,8 @@ function renderWordList() {
 
 function startTimer() {
   if (state.phase !== "ready") return;
-  state.phase = "playing";
+  setGamePhase("playing");
   state.deadline = Date.now() + ROUND_SECONDS * 1000;
-  elements.roundCardLabel.textContent = "YOUR WORDS";
-  elements.roundCardTitle.textContent = "Describe. Don’t say it.";
-  elements.roundInstruction.textContent = "Tap any word when your team guesses it. Tap again to undo.";
   elements.startRound.hidden = true;
   renderWordList();
   saveGame();
@@ -446,7 +466,7 @@ function toggleWord(index) {
 
 function showRoundSummary() {
   clearInterval(state.timerId);
-  state.phase = "finished";
+  setGamePhase("finished");
   document.body.classList.add("time-up");
   updateTimer();
   renderWordList();
@@ -514,15 +534,14 @@ if (state.phase !== "setup") {
   } else {
     elements.startRound.hidden = true;
     if (state.phase === "playing") {
-      elements.roundCardLabel.textContent = "YOUR WORDS";
-      elements.roundCardTitle.textContent = "Describe. Don’t say it.";
-      elements.roundInstruction.textContent = "Tap any word when your team guesses it. Tap again to undo.";
+      setGamePhase("playing");
       tick();
       if (state.phase === "playing") {
         renderWordList();
         state.timerId = setInterval(tick, 200);
       }
     } else {
+      setGamePhase("editing");
       elements.roundCardLabel.textContent = "ROUND COMPLETE";
       elements.roundCardTitle.textContent = "Edit answers";
       elements.roundInstruction.textContent = "Tap any word to correct the score, then select Done editing.";

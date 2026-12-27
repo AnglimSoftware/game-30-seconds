@@ -13,6 +13,8 @@ Open `index.html` in a modern browser. No installation or build step is needed.
 - Start the game, then select **Start 30-second round** when the team is ready.
 - Tap any word to mark it correct (or tap it again to undo). Each correct guess
   earns one point. The words appear only after the timer starts.
+- Word prompts are randomized and are not repeated until that level’s choices
+  have all been used.
 - When time is up, answers are locked. Select **Edit answers** to correct any
   mistakes, then **Done editing** before moving on.
 - Teams and speakers take turns automatically. The game is saved on this browser

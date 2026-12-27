@@ -117,8 +117,10 @@ h1, h2 { font-family: var(--font-display); }
 .game-screen { max-width: 760px; margin: 0 auto; padding-top: 42px; }
 .game-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 23px; }
 .game-heading .eyebrow { justify-content: flex-start; margin: 13px 0 7px; }
+.game-heading .eyebrow { display: none; }
 .game-heading h1 { max-width: 590px; margin: 0; font-size: clamp(27px, 5vw, 38px); line-height: 1.1; letter-spacing: -1.8px; }
 .game-heading h1 span { color: #77796f; }
+.game-heading .heading-divider { margin: 0 5px; color: #b7b8ae; }
 .text-button { padding: 0; border: 0; background: transparent; color: #8f9086; font-size: 10px; font-weight: 600; }
 .text-button:hover { color: var(--ink); }
 .turn-subtitle { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
@@ -135,6 +137,16 @@ h1, h2 { font-family: var(--font-display); }
 .timer.is-urgent span { color: #d25e43; }
 
 .round-card { padding: 23px 25px 19px; }
+.game-screen.is-playing .round-card-header,
+.game-screen.is-playing .round-instruction { display: none; }
+.game-screen:not(.is-playing):not(.is-finished):not(.is-editing) .round-instruction { display: none; }
+.game-screen.is-playing .scoreboard,
+.game-screen.is-editing .scoreboard { display: none; }
+.game-screen.is-finished .word-list { display: none; }
+.game-screen.is-finished .round-card-header { display: none; }
+.game-screen.is-finished .scoreboard { margin-top: 0; }
+.game-screen.is-finished .round-instruction { margin: 0; font-size: 15px; color: #55574f; }
+.game-screen.is-finished .round-actions { margin-top: 16px; }
 .round-card-header { align-items: flex-start; }
 .round-card-header h2 { font-size: 19px; }
 .word-progress { padding-top: 6px; white-space: nowrap; }
@@ -161,6 +173,11 @@ h1, h2 { font-family: var(--font-display); }
 .round-feedback { margin: 0; color: #818279; font-size: 10px; }
 .action-buttons { display: flex; gap: 8px; }
 .button-quiet { min-height: 39px; padding: 0 12px; border: 1px solid #e6e5dc; background: transparent; color: #76776d; font-size: 10px; }
+.action-buttons .button { min-height: 48px; padding-right: 17px; padding-left: 17px; border-radius: 12px; font-size: 13px; }
+.word-item[aria-pressed="true"] { border-color: #9ebd3d; background: #f1f8d9; box-shadow: inset 0 0 0 1px #b7d46a; }
+.game-screen.is-playing .round-actions { justify-content: flex-end; }
+.game-screen.is-playing .button-start-round { display: none; }
+.game-screen.is-playing .word-item { min-height: 78px; }
 .button-quiet:hover:not(:disabled) { background: #f7f6f1; }
 .action-buttons .button-primary { min-height: 39px; }
 .button-start-round { background: var(--ink); color: white; }
@@ -174,6 +191,7 @@ h1, h2 { font-family: var(--font-display); }
 .score-team .team-dot { width: 8px; height: 8px; }
 .score-team-name { overflow: hidden; color: #6e7066; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .score-value { margin-left: auto; font: 700 17px var(--font-display); }
+.game-screen.is-finished .scoreboard { background: #fff; box-shadow: none; }
 .page-footer { display: flex; justify-content: space-between; max-width: 760px; margin: 23px auto 28px; color: #a0a196; font-size: 9px; }
 .page-footer > span:last-child { font-size: 8px; font-weight: 700; letter-spacing: 1px; }
 .page-footer > span:last-child span { margin-left: 3px; color: var(--coral); }
@@ -202,14 +220,15 @@ h1, h2 { font-family: var(--font-display); }
   .game-heading { align-items: flex-start; gap: 8px; }
   .timer { width: 76px; height: 76px; }
   .timer span { font-size: 25px; }
-  .game-heading h1 { font-size: 27px; letter-spacing: -1.2px; }
+  .game-heading h1 { font-size: clamp(21px, 6vw, 27px); letter-spacing: -1.2px; }
   .turn-subtitle { max-width: 260px; font-size: 10px; line-height: 1.5; }
   .round-card { padding: 18px 14px 13px; }
   .word-item { gap: 8px; min-height: 70px; padding: 10px 12px; }
   .round-actions { align-items: flex-end; }
   .round-feedback { max-width: 110px; line-height: 1.4; }
   .action-buttons { gap: 5px; }
-  .action-buttons .button { gap: 5px; padding: 0 9px; font-size: 9px; }
+  .action-buttons .button { gap: 5px; padding: 0 12px; font-size: 11px; }
+  .game-screen.is-playing .word-item { min-height: 74px; }
   .scoreboard { padding: 13px; }
   .score-team { gap: 5px; }
   .score-team-name { font-size: 9px; }

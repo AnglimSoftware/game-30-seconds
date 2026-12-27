@@ -17,10 +17,13 @@
 
 body {
   margin: 0;
+  min-height: 100vh;
+  display: flow-root;
   background:
-    radial-gradient(ellipse at 8% 3%, rgba(237, 101, 75, .12), transparent 28rem),
-    radial-gradient(ellipse at 92% 34%, rgba(75, 99, 215, .08), transparent 25rem),
+    radial-gradient(ellipse at 8% 3%, rgba(237, 101, 75, .22), transparent 36rem),
+    radial-gradient(ellipse at 92% 70%, rgba(75, 99, 215, .16), transparent 35rem),
     var(--paper);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -164,6 +167,9 @@ h1, h2 { font-family: var(--font-display); }
 .word-text { min-width: 0; overflow-wrap: anywhere; font: 700 clamp(24px, 4vw, 32px)/1.15 var(--font-display); }
 .is-guessed .word-text::after { content: " ✓"; color: #608318; }
 .is-skipped .word-status { color: #bc8b7c; }
+.round-in-progress { background: #8bd1a2; }
+.round-in-progress .topbar { border-color: rgba(23, 35, 58, .2); }
+.round-in-progress .top-note, .round-in-progress .game-heading h1 span, .round-in-progress .text-button, .round-in-progress .page-footer { color: #284f3e; }
 .time-up { background: #cf4c42; }
 .time-up .topbar { border-color: rgba(255, 255, 255, .3); }
 .time-up .brand, .time-up .top-note, .time-up .game-heading h1, .time-up .game-heading h1 span, .time-up .game-heading .eyebrow, .time-up .turn-subtitle, .time-up .turn-subtitle strong, .time-up .text-button, .time-up .page-footer, .time-up .page-footer > span:last-child span { color: #fff; }

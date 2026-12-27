@@ -57,6 +57,7 @@ const STORAGE_KEY = "30-seconds-game-v1";
 
 function setGamePhase(phase) {
   state.phase = phase;
+  document.body.classList.toggle("round-in-progress", phase === "playing");
   elements.gameScreen.classList.toggle("is-playing", phase === "playing");
   elements.gameScreen.classList.toggle("is-finished", phase === "finished");
   elements.gameScreen.classList.toggle("is-editing", phase === "editing");

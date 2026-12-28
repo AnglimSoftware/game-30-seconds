@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#f7f1e7">
     <meta name="description" content="A 30-second team word guessing game.">
     <title>30 Seconds — The word game</title>
-    <link rel="stylesheet" href="styles.css?v=4">
-    <script src="word-pools.js?v=4" defer></script>
+    <link rel="stylesheet" href="styles.css?v=5">
+    <script src="word-pools.js?v=5" defer></script>
   </head>
   <body>
     <main class="app-shell">
@@ -88,9 +88,9 @@
             </div>
           </div>
           <ol class="word-list" id="word-list"></ol>
-          <section class="scoreboard" aria-label="Scoreboard">
-            <div class="scoreboard-title"><span>THE SCOREBOARD</span><span id="scoreboard-round">ROUND 1</span></div>
-            <div class="scoreboard-teams" id="scoreboard-teams"></div>
+          <section class="scoreboard" aria-labelledby="scoreboard-heading">
+            <div class="scoreboard-title"><h3 id="scoreboard-heading">Scoreboard</h3><span id="scoreboard-round">ROUND 1</span></div>
+            <ul class="scoreboard-teams" id="scoreboard-teams"></ul>
           </section>
           <div class="round-actions">
             <p class="round-feedback" id="round-feedback" aria-live="polite"></p>

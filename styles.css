@@ -188,16 +188,19 @@ h1, h2 { font-family: var(--font-display); }
 .button-start-round { background: var(--blue); color: white; }
 .button-start-round:hover:not(:disabled) { background: #394fb9; box-shadow: none; }
 
-.scoreboard { margin-top: 14px; padding: 16px 19px; border: 1px solid rgba(23, 35, 58, .1); border-radius: 13px; background: rgba(239, 243, 255, .7); }
-.scoreboard-title { margin-bottom: 12px; color: #9a9b91; font-size: 8px; }
-.scoreboard-title span:last-child { font-size: 8px; }
-.scoreboard-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.score-team { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.score-team .team-dot { width: 8px; height: 8px; }
-.score-team-details { display: grid; min-width: 0; gap: 3px; }
-.score-team-name { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.score-team-turns { color: #596478; font-size: 12px; }
-.score-value { margin-left: auto; font: 700 17px var(--font-display); }
+.scoreboard { margin-top: 14px; padding: 18px 20px; border: 1px solid rgba(23, 35, 58, .1); border-radius: 13px; background: rgba(239, 243, 255, .7); }
+.scoreboard-title { margin-bottom: 10px; }
+.scoreboard-title h3 { margin: 0; color: var(--ink); font: 700 18px var(--font-display); letter-spacing: -.3px; }
+.scoreboard-title span { color: #596478; font-size: 11px; }
+.scoreboard-teams { display: grid; margin: 0; padding: 0; list-style: none; }
+.score-team { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 0; border-top: 1px solid #e4e6ed; }
+.score-team .team-dot { width: 10px; height: 10px; }
+.score-team-details { display: grid; flex: 1; min-width: 0; gap: 3px; }
+.score-team-name { color: var(--ink); font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.score-team-turns { color: #596478; font-size: 13px; }
+.score-value { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 2px; color: var(--ink); }
+.score-number { font: 700 24px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.score-unit { color: #596478; font-size: 12px; }
 .game-screen.is-finished .scoreboard { background: #fff; box-shadow: none; }
 .page-footer { display: flex; justify-content: space-between; max-width: 760px; margin: 23px auto 28px; color: #a0a196; font-size: 9px; }
 .page-footer > span:last-child { font-size: 8px; font-weight: 700; letter-spacing: 1px; }
@@ -237,7 +240,6 @@ h1, h2 { font-family: var(--font-display); }
   .action-buttons .button { gap: 5px; padding: 0 12px; font-size: 11px; }
   .game-screen.is-playing .word-item { min-height: 74px; }
   .scoreboard { padding: 13px; }
-  .score-team { gap: 5px; }
   .page-footer { gap: 10px; font-size: 8px; }
 }
 

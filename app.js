@@ -427,7 +427,7 @@ function updateTimer() {
 function renderScoreboard() {
   const completedTurns = state.round - (state.phase === "finished" || state.phase === "editing" ? 0 : 1);
   elements.scoreboardTeams.replaceChildren(...state.teams.map((team, index) => {
-    const item = document.createElement("div");
+    const item = document.createElement("li");
     item.className = "score-team";
     const dot = document.createElement("span");
     dot.className = "team-dot";
@@ -442,10 +442,15 @@ function renderScoreboard() {
     const details = document.createElement("div");
     details.className = "score-team-details";
     details.append(name, turnCount);
-    const score = document.createElement("span");
+    const score = document.createElement("div");
     score.className = "score-value";
-    score.textContent = team.score;
-    score.setAttribute("aria-label", `${team.score} ${team.score === 1 ? "point" : "points"}`);
+    const points = document.createElement("span");
+    points.className = "score-number";
+    points.textContent = team.score;
+    const unit = document.createElement("span");
+    unit.className = "score-unit";
+    unit.textContent = team.score === 1 ? " point" : " points";
+    score.append(points, unit);
     item.append(dot, details, score);
     return item;
   }));

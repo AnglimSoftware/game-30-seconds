@@ -1,6 +1,11 @@
 const wordPools = window.wordPools;
 const ROUND_SECONDS = 30;
 const teamColors = ["#ed654b", "#4b63d7", "#9b5fc7", "#168a72", "#d48a18", "#c34e83"];
+const difficultyLevels = {
+  easy: [0, 0, 0, 1, 1],
+  normal: [0, 0, 1, 1, 2],
+  hard: [1, 1, 2, 2, 2],
+};
 const state = {
   teams: [
     { name: "The Comets", players: [], score: 0 },
@@ -12,6 +17,8 @@ const state = {
   activePlayer: 0,
   words: [],
   usedWords: [],
+  guessedWords: [],
+  difficulty: "normal",
   guessed: 0,
   seconds: ROUND_SECONDS,
   deadline: 0,
@@ -26,6 +33,7 @@ const elements = {
   playerName: document.querySelector("#player-name"),
   playerCount: document.querySelector("#player-count"),
   startGame: document.querySelector("#start-game"),
+  difficulty: document.querySelector("#difficulty"),
   setupMessage: document.querySelector("#setup-message"),
   storageWarning: document.querySelector("#storage-warning"),
   roundNumber: document.querySelector("#round-number"),
@@ -97,6 +105,8 @@ function restoreGame() {
     entry && typeof entry.word === "string" && typeof entry.guessed === "boolean");
   if (!validTeams || !phases.includes(saved.phase) || typeof saved.playerDraft !== "string" || !validRound || !validWords ||
       !Number.isSafeInteger(saved.guessed) || saved.guessed !== saved.words.filter((word) => word.guessed).length ||
+      (saved.difficulty !== undefined && !Object.prototype.hasOwnProperty.call(difficultyLevels, saved.difficulty)) ||
+      (saved.guessedWords !== undefined && (!Array.isArray(saved.guessedWords) || saved.guessedWords.some((word) => typeof word !== "string"))) ||
       (saved.usedWords !== undefined && (!Array.isArray(saved.usedWords) || saved.usedWords.some((word) => typeof word !== "string")))) return;
   if (saved.phase !== "setup" && (saved.round < 1 || saved.words.length !== 5 ||
       saved.teams.some((team) => team.players.length === 0) || saved.activeTeam >= saved.teams.length ||
@@ -107,8 +117,15 @@ function restoreGame() {
   Object.assign(state, {
     teams, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase,
     usedWords: saved.usedWords ?? saved.words.map((entry) => entry.word),
+    guessedWords: saved.guessedWords ?? saved.words.filter((entry) => entry.guessed).map((entry) => entry.word),
+    difficulty: saved.difficulty ?? "normal",
   });
 }
+
+elements.difficulty.addEventListener("change", () => {
+  state.difficulty = elements.difficulty.querySelector('input[name="difficulty"]:checked').value;
+  saveGame();
+});
 
 elements.playerName.addEventListener("input", () => {
   state.playerDraft = elements.playerName.value;
@@ -143,6 +160,8 @@ elements.startGame.addEventListener("click", () => {
   if (state.teams.length < 2 || state.teams.some((team) => team.players.length === 0)) return;
   state.round = 0;
   state.usedWords = [];
+  state.guessedWords = [];
+  state.difficulty = elements.difficulty.querySelector('input[name="difficulty"]:checked').value;
   state.teams.forEach((team) => { team.score = 0; });
   elements.setupScreen.hidden = true;
   elements.gameScreen.hidden = false;
@@ -279,32 +298,49 @@ function renderRoster() {
 function prepareRound() {
   clearInterval(state.timerId);
   document.body.classList.remove("time-up");
-  state.round += 1;
-  state.activeTeam = (state.round - 1) % state.teams.length;
-  const teamTurns = Math.floor((state.round - 1) / state.teams.length);
-  state.activePlayer = teamTurns % state.teams[state.activeTeam].players.length;
+  if (state.round > 0) {
+    const guessedWords = new Set(state.guessedWords);
+    state.words.filter((entry) => entry.guessed).forEach((entry) => {
+      guessedWords.add(entry.word);
+    });
+    state.guessedWords = [...guessedWords];
+  }
+  const levels = difficultyLevels[state.difficulty];
   const usedWords = new Set(state.usedWords);
+  const guessedWords = new Set(state.guessedWords);
   const roundWords = [];
-  state.words = [0, 1, 1, 2, 2].map((level) => {
+  const nextWords = [];
+  for (const level of levels) {
     const candidates = wordPools[level];
     const usedKey = (word) => `${level}:${word}`;
-    let available = candidates.filter((word) => !usedWords.has(usedKey(word)) && !roundWords.includes(usedKey(word)));
+    let available = candidates.filter((word) =>
+      !guessedWords.has(word) && !usedWords.has(usedKey(word)) && !roundWords.includes(usedKey(word)));
     if (available.length === 0) {
       const prefix = `${level}:`;
-      state.usedWords = state.usedWords.filter((key) => !key.startsWith(prefix) || roundWords.includes(key));
+      state.usedWords = state.usedWords.filter((key) => !key.startsWith(prefix) || guessedWords.has(key.slice(prefix.length)));
       candidates.forEach((word) => {
         const key = usedKey(word);
-        if (!roundWords.includes(key)) usedWords.delete(key);
+        if (!guessedWords.has(word)) usedWords.delete(key);
       });
-      available = candidates.filter((word) => !usedWords.has(usedKey(word)) && !roundWords.includes(usedKey(word)));
+      available = candidates.filter((word) =>
+        !guessedWords.has(word) && !usedWords.has(usedKey(word)) && !roundWords.includes(usedKey(word)));
+    }
+    if (available.length === 0) {
+      elements.roundFeedback.textContent = `No unused ${level + 1} words remain. Start a new game to continue.`;
+      return;
     }
     const selected = available[Math.floor(Math.random() * available.length)];
     const selectedKey = usedKey(selected);
     state.usedWords.push(selectedKey);
     usedWords.add(selectedKey);
     roundWords.push(selectedKey);
-    return { word: selected, level: level + 1, guessed: false };
-  });
+    nextWords.push({ word: selected, level: level + 1, guessed: false });
+  }
+  state.round += 1;
+  state.activeTeam = (state.round - 1) % state.teams.length;
+  const teamTurns = Math.floor((state.round - 1) / state.teams.length);
+  state.activePlayer = teamTurns % state.teams[state.activeTeam].players.length;
+  state.words = nextWords;
   for (let index = state.words.length - 1; index > 0; index -= 1) {
     const randomIndex = Math.floor(Math.random() * (index + 1));
     [state.words[index], state.words[randomIndex]] = [state.words[randomIndex], state.words[index]];
@@ -462,6 +498,7 @@ function renderScoreboard() {
 
 restoreGame();
 elements.playerName.value = state.playerDraft;
+elements.difficulty.querySelector(`input[name="difficulty"][value="${state.difficulty}"]`).checked = true;
 renderRoster();
 if (state.phase !== "setup") {
   elements.setupScreen.hidden = true;

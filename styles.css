@@ -91,6 +91,12 @@ h1, h2 { font-family: var(--font-display); }
 .roster-column:nth-child(6n + 6) { border-color: #efd0df; background: #fff3f8; }
 .team-header { display: flex; align-items: flex-start; gap: 6px; }
 .team-actions { margin-top: 12px; }
+.difficulty-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 20px 0 0; padding: 0; border: 0; }
+.difficulty-options legend { margin-bottom: 8px; color: #596478; font-size: 11px; font-weight: 700; letter-spacing: .8px; }
+.difficulty-options label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 1px 8px; min-height: 55px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; }
+.difficulty-options input { grid-row: span 2; accent-color: var(--blue); }
+.difficulty-options label span { font-size: 13px; font-weight: 700; }
+.difficulty-options label small { color: #596478; font-size: 10px; }
 .remove-team:disabled { cursor: not-allowed; opacity: .35; }
 .roster-heading { display: flex; align-items: center; gap: 7px; min-width: 0; margin: 0 0 9px; font: 600 14px var(--font-display); }
 .roster-heading > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -219,6 +225,10 @@ h1, h2 { font-family: var(--font-display); }
   .team-name-field input { font-size: 15px; }
   .roster-grid { grid-template-columns: 1fr; gap: 8px; }
   .roster-column { padding: 10px 8px; }
+  .difficulty-options { gap: 5px; }
+  .difficulty-options label { gap: 1px 5px; padding: 8px 6px; }
+  .difficulty-options label span { font-size: 12px; }
+  .difficulty-options label small { font-size: 9px; }
   .roster-heading { gap: 5px; font-size: 13px; }
   .player-row { gap: 5px; font-size: 13px; }
   .button { padding-right: 12px; padding-left: 12px; }

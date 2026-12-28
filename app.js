@@ -285,7 +285,7 @@ function prepareRound() {
   state.activePlayer = teamTurns % state.teams[state.activeTeam].players.length;
   const usedWords = new Set(state.usedWords);
   const roundWords = [];
-  state.words = [0, 0, 1, 1, 2].map((level) => {
+  state.words = [0, 1, 1, 2, 2].map((level) => {
     const candidates = wordPools[level];
     const usedKey = (word) => `${level}:${word}`;
     let available = candidates.filter((word) => !usedWords.has(usedKey(word)) && !roundWords.includes(usedKey(word)));
@@ -305,6 +305,10 @@ function prepareRound() {
     roundWords.push(selectedKey);
     return { word: selected, level: level + 1, guessed: false };
   });
+  for (let index = state.words.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [state.words[index], state.words[randomIndex]] = [state.words[randomIndex], state.words[index]];
+  }
   state.guessed = 0;
   state.seconds = ROUND_SECONDS;
   setGamePhase("ready");

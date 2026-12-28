@@ -12,9 +12,9 @@ Open `index.html` in a modern browser. No installation or build step is needed.
 - Start the game, then select **Start 30-second round** when the team is ready.
 - Tap any word to mark it correct (or tap it again to undo). Each correct guess
   earns one point. The words appear only after the timer starts.
-- Each round draws two random words from level 1, two from level 2, and one from
-  level 3 in `word-lists.json`. A word won’t repeat at its level
-  until that level’s list has been used.
+- Each round draws one random word from level 1, two from level 2, and two from
+  level 3 in `word-sets.json`, then shuffles their order. A word won’t repeat at
+  its level until that level’s set has been used.
 - When time is up, select **Edit answers** to correct any mistakes, then
   **Done editing** before moving on.
 - The scoreboard shows each team's points and completed turns.

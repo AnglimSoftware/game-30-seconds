@@ -1,15 +1,15 @@
 const assetVersion = new URL(document.currentScript.src).search;
 
-fetch(`./word-lists.json${assetVersion}`)
+fetch(`./word-sets.json${assetVersion}`)
   .then((response) => {
-    if (!response.ok) throw new Error("Word lists could not be loaded.");
+    if (!response.ok) throw new Error("Word sets could not be loaded.");
     return response.json();
   })
-  .then((lists) => {
-    const wordPools = [lists.Easy, lists.Medium, lists.Challenging];
+  .then((sets) => {
+    const wordPools = [sets.level1, sets.level2, sets.level3];
     if (wordPools.some((pool) => !Array.isArray(pool) || pool.length < 2 ||
         !pool.every((word) => typeof word === "string" && word.trim()))) {
-      throw new Error("Word lists have an invalid format.");
+      throw new Error("Word sets have an invalid format.");
     }
     window.wordPools = wordPools;
     const app = document.createElement("script");
@@ -18,6 +18,6 @@ fetch(`./word-lists.json${assetVersion}`)
   })
   .catch(() => {
     const message = document.querySelector("#setup-message");
-    message.textContent = "Couldn’t load the word lists. Please reload when the game is online.";
+    message.textContent = "Couldn’t load the word sets. Please reload when the game is online.";
     message.setAttribute("role", "alert");
   });

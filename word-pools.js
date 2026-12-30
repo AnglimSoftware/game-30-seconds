@@ -1,6 +1,8 @@
 const assetVersion = new URL(document.currentScript.src).search;
 
 function showLoadError(text) {
+  // The message lives on the setup screen, which may be hidden for a saved game.
+  document.querySelector("#setup-screen").hidden = false;
   const message = document.querySelector("#setup-message");
   message.textContent = text;
   message.setAttribute("role", "alert");

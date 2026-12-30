@@ -310,8 +310,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; }
 
 /* Links between pages; hidden during a round so nobody leaves by accident. */
 .site-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; margin-bottom: 18px; }
-.site-nav a { padding: 6px; color: inherit; font-size: 14px; font-weight: 800; text-decoration: none; text-underline-offset: 4px; }
-.site-nav a:hover, .site-nav a[aria-current="page"] { text-decoration: underline; }
+.site-nav a, .site-nav span { padding: 6px; color: inherit; font-size: 14px; font-weight: 800; text-decoration: none; text-underline-offset: 4px; }
+.site-nav a:hover, .site-nav [aria-current="page"] { text-decoration: underline; }
 .page-footer > span a { color: inherit; font-weight: 800; text-underline-offset: 3px; }
 /* No leaving by accident while the timer runs. */
 .round-in-progress .site-nav { display: none; }

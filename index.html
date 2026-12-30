@@ -9,7 +9,7 @@
     <meta name="author" content="Anglim Software">
     <link rel="canonical" href="https://30seconds.anglimsoftwaresolutions.ie/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_IE">
@@ -18,20 +18,20 @@
     <meta property="og:description" content="Add players, form teams, and race the 30-second timer to guess five words.">
     <meta property="og:url" content="https://30seconds.anglimsoftwaresolutions.ie/">
 
-    <meta property="og:image" content="https://30seconds.anglimsoftwaresolutions.ie/og-image.png">
+    <meta property="og:image" content="https://30seconds.anglimsoftwaresolutions.ie/og-image.png?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="30 Seconds, the free team word guessing game">
+    <meta property="og:image:alt" content="30 Seconds. Describe it. Guess it. The free team word game">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="30 Seconds Game Online: Free, No Download">
     <meta name="twitter:description" content="A quick-fire, 30-second team word guessing game for friends and family.">
-    <meta name="twitter:image" content="https://30seconds.anglimsoftwaresolutions.ie/og-image.png">
+    <meta name="twitter:image" content="https://30seconds.anglimsoftwaresolutions.ie/og-image.png?v=2">
 
     <title>30 Seconds Game Online: Free, No Download</title>
-    <link rel="stylesheet" href="styles.css?v=24">
-    <script src="countdown-audio.js?v=24" defer></script>
-    <script src="word-pools.js?v=24" defer></script>
+    <link rel="stylesheet" href="styles.css?v=25">
+    <script src="countdown-audio.js?v=25" defer></script>
+    <script src="word-pools.js?v=25" defer></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -39,7 +39,7 @@
         "name": "30 Seconds",
         "url": "https://30seconds.anglimsoftwaresolutions.ie/",
         "description": "A free team word guessing game in which players describe five words before a 30-second timer runs out.",
-        "image": "https://30seconds.anglimsoftwaresolutions.ie/og-image.png",
+        "image": "https://30seconds.anglimsoftwaresolutions.ie/og-image.png?v=2",
         "inLanguage": "en-IE",
         "applicationCategory": "GameApplication",
         "operatingSystem": "Any",
@@ -118,6 +118,13 @@
           <p>A party game for family nights and get-togethers with friends. It has approximately 15,000 words and three difficulty settings, and runs in your phone, tablet or computer browser with no download or sign-up.</p>
         </section>
       </section>
+      <script>
+        // Returning to a game in progress: don't flash team setup while the words load.
+        try {
+          const saved = JSON.parse(localStorage.getItem("30-seconds-game-v1"));
+          if (saved && saved.phase !== "setup") document.querySelector("#setup-screen").hidden = true;
+        } catch {}
+      </script>
 
       <section class="screen game-screen" id="game-screen" aria-labelledby="game-title" hidden>
         <div class="game-heading">
@@ -181,7 +188,7 @@
         </section>
       </section>
       <footer class="page-footer">
-        <nav class="site-nav" aria-label="Site"><a href="./" aria-current="page">Play</a><a href="rules.html">Rules</a><a href="tips.html">Tips</a><a href="faq.html">FAQ</a></nav>
+        <nav class="site-nav" aria-label="Site"><span aria-current="page">Play</span><a href="rules.html">Rules</a><a href="tips.html">Tips</a><a href="faq.html">FAQ</a></nav>
         <span>© <span id="copyright-year">2026</span> · Websites &amp; apps by <a href="https://anglimsoftwaresolutions.ie/" target="_blank" rel="noopener">Anglim Software</a></span>
       </footer>
       <dialog class="exit-dialog" id="exit-dialog" aria-labelledby="exit-title" aria-describedby="exit-copy">

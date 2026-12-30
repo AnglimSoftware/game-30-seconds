@@ -537,8 +537,8 @@ restoreGame();
 elements.playerName.value = state.playerDraft;
 elements.difficulty.querySelector(`input[name="difficulty"][value="${state.difficulty}"]`).checked = true;
 renderRoster();
+elements.setupScreen.hidden = state.phase !== "setup";
 if (state.phase !== "setup") {
-  elements.setupScreen.hidden = true;
   elements.gameScreen.hidden = false;
   elements.activeTeamName.textContent = teamName(state.activeTeam);
   elements.speakerName.textContent = state.teams[state.activeTeam].players[state.activePlayer].name;

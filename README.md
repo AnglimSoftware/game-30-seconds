@@ -50,6 +50,9 @@ is `og-image.png`; the icons are `favicon.svg` and `apple-touch-icon.png`.
 The fonts, Shrikhand and Karla, are served from `fonts/` rather than a
 third-party CDN. Both use the SIL Open Font License, included alongside them.
 
+Visits are counted with Cloudflare Web Analytics; its script tag is at the end of
+each HTML page.
+
 `rules.html`, `tips.html` and `faq.html` are static pages, linked from every
 page's footer and listed in `sitemap.xml`. Update them when the gameplay changes.
 

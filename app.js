@@ -1,6 +1,7 @@
 const wordPools = window.wordPools;
 const ROUND_SECONDS = 30;
-const teamColors = ["#ed654b", "#4b63d7", "#9b5fc7", "#168a72", "#d48a18", "#c34e83"];
+const MIN_TEAM_PLAYERS = 2;
+const teamColors = ["#d9482b", "#1f8a86", "#e59a12", "#7d4a8c", "#5f8230", "#c4497a"];
 const difficultyLevels = {
   easy: [0, 0, 0, 1, 1],
   normal: [0, 0, 1, 1, 2],
@@ -18,7 +19,7 @@ const state = {
   words: [],
   usedWords: [],
   guessedWords: [],
-  difficulty: "normal",
+  difficulty: "easy",
   guessed: 0,
   seconds: ROUND_SECONDS,
   deadline: 0,
@@ -41,7 +42,6 @@ const elements = {
   speakerName: document.querySelector("#speaker-name"),
   timer: document.querySelector("#timer"),
   timerValue: document.querySelector("#timer-value"),
-  timerProgress: document.querySelector("#timer-progress"),
   roundCardLabel: document.querySelector("#round-card-label"),
   roundCardTitle: document.querySelector("#round-card-title"),
   roundInstruction: document.querySelector("#round-instruction"),
@@ -61,6 +61,7 @@ const elements = {
 
 const teamName = (index) => state.teams[index].name.trim() || `Team ${index + 1}`;
 const playerTotal = () => state.teams.reduce((total, team) => total + team.players.length, 0);
+const canStartGame = () => state.teams.length >= 2 && state.teams.every((team) => team.players.length >= MIN_TEAM_PLAYERS);
 const STORAGE_KEY = "30-seconds-game-v1";
 
 function setGamePhase(phase) {
@@ -118,7 +119,7 @@ function restoreGame() {
     teams, playerDraft, round, activeTeam, activePlayer, words, guessed, seconds, deadline, phase,
     usedWords: saved.usedWords ?? saved.words.map((entry) => entry.word),
     guessedWords: saved.guessedWords ?? saved.words.filter((entry) => entry.guessed).map((entry) => entry.word),
-    difficulty: saved.difficulty ?? "normal",
+    difficulty: saved.difficulty ?? "easy",
   });
 }
 
@@ -157,7 +158,7 @@ document.querySelector("#add-team").addEventListener("click", () => {
 });
 
 elements.startGame.addEventListener("click", () => {
-  if (state.teams.length < 2 || state.teams.some((team) => team.players.length === 0)) return;
+  if (!canStartGame()) return;
   state.round = 0;
   state.usedWords = [];
   state.guessedWords = [];
@@ -178,6 +179,17 @@ document.querySelector("#back-to-setup").addEventListener("click", () => {
   renderRoster();
   saveGame();
 });
+
+const soundToggle = document.querySelector("#sound-toggle");
+const updateSoundToggle = () => {
+  soundToggle.textContent = countdownAudio.isMuted() ? "🔇 Sound off" : "🔊 Sound on";
+};
+soundToggle.addEventListener("click", () => {
+  countdownAudio.setMuted(!countdownAudio.isMuted());
+  updateSoundToggle();
+  tick();
+});
+updateSoundToggle();
 
 elements.startRound.addEventListener("click", startTimer);
 elements.nextRound.addEventListener("click", prepareRound);
@@ -203,19 +215,19 @@ elements.saveAnswers.addEventListener("click", () => {
 function renderRoster() {
   const total = playerTotal();
   elements.playerCount.textContent = `${total} ${total === 1 ? "PLAYER" : "PLAYERS"}`;
-  elements.startGame.disabled = state.teams.length < 2 || state.teams.some((team) => team.players.length === 0);
-  elements.setupMessage.textContent = elements.startGame.disabled ? "Add a player to each team to start." : "";
+  elements.startGame.disabled = !canStartGame();
+  elements.setupMessage.textContent = elements.startGame.disabled ? `Each team needs at least ${MIN_TEAM_PLAYERS} players to start.` : "";
 
   elements.rosterGrid.replaceChildren(...state.teams.map((team, index) => {
     const section = document.createElement("section");
     section.className = "roster-column";
+    section.style.setProperty("--team", teamColors[index % teamColors.length]);
     const header = document.createElement("div");
     header.className = "team-header";
     const label = document.createElement("label");
     label.className = "team-name-field";
     const caption = document.createElement("span");
     const dot = document.createElement("i");
-    dot.style.backgroundColor = teamColors[index % teamColors.length];
     caption.append(dot, ` TEAM ${index + 1}`);
     const input = document.createElement("input");
     input.type = "text";
@@ -401,12 +413,16 @@ function startTimer() {
   renderWordList();
   saveGame();
   elements.wordList.querySelector("button").focus();
+  countdownAudio.stop();
+  countdownAudio.follow(ROUND_SECONDS);
   state.timerId = setInterval(tick, 200);
 }
 
 function tick() {
   if (state.phase !== "playing") return;
-  state.seconds = Math.min(ROUND_SECONDS, Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000)));
+  const remaining = (state.deadline - Date.now()) / 1000;
+  state.seconds = Math.min(ROUND_SECONDS, Math.max(0, Math.ceil(remaining)));
+  countdownAudio.follow(remaining);
   updateTimer();
   if (state.seconds === 0) showRoundSummary();
 }
@@ -461,17 +477,18 @@ function updateTimer() {
   elements.timerValue.textContent = state.seconds;
   elements.timer.setAttribute("aria-label", `${state.seconds} seconds remaining`);
   elements.timer.classList.toggle("is-urgent", state.seconds <= 5);
-  elements.timerProgress.style.strokeDashoffset = `${276.46 * (1 - state.seconds / ROUND_SECONDS)}`;
+  elements.timer.style.setProperty("--sand", state.seconds / ROUND_SECONDS);
 }
 
 function renderScoreboard() {
   const completedTurns = state.round - (state.phase === "finished" || state.phase === "editing" ? 0 : 1);
+  elements.gameScreen.style.setProperty("--team", teamColors[state.activeTeam % teamColors.length]);
   elements.scoreboardTeams.replaceChildren(...state.teams.map((team, index) => {
     const item = document.createElement("li");
     item.className = "score-team";
+    item.style.setProperty("--team", teamColors[index % teamColors.length]);
     const dot = document.createElement("span");
     dot.className = "team-dot";
-    dot.style.backgroundColor = teamColors[index % teamColors.length];
     const name = document.createElement("span");
     name.className = "score-team-name";
     name.textContent = teamName(index);
@@ -491,7 +508,17 @@ function renderScoreboard() {
     unit.className = "score-unit";
     unit.textContent = team.score === 1 ? " point" : " points";
     score.append(points, unit);
-    item.append(dot, details, score);
+    const tally = document.createElement("span");
+    tally.className = "score-tally";
+    tally.setAttribute("aria-hidden", "true");
+    for (let left = team.score; left > 0; left -= 5) {
+      const gate = document.createElement("i");
+      // Five is drawn as four strokes with a line struck through them.
+      gate.classList.toggle("is-struck", left >= 5);
+      gate.style.setProperty("--marks", Math.min(left, 4));
+      tally.append(gate);
+    }
+    item.append(dot, details, tally, score);
     return item;
   }));
 }

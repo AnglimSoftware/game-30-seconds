@@ -71,7 +71,8 @@ body {
 body.round-in-progress { --bg: #f4b431; --on-bg: var(--ink); --focus: var(--ink); }
 body.time-up { --bg: #a93520; --on-bg: #fff9ea; --focus: #ffd166; }
 
-/* Faint ring supergraphics behind the page, kept away from its bottom edge. */
+/* Faint ring supergraphics behind the page, kept away from its bottom edge. Placed by
+   screen height, not page height, so they stay put when the page grows. */
 body::before {
   content: "";
   position: absolute;
@@ -80,8 +81,8 @@ body::before {
   opacity: .38;
   pointer-events: none;
   background:
-    radial-gradient(circle at 100% 18%, var(--mustard) 0 calc(var(--ring) * 70), transparent 0 calc(var(--ring) * 88), var(--orange) 0 calc(var(--ring) * 138), transparent 0 calc(var(--ring) * 156), var(--tomato) 0 calc(var(--ring) * 206), transparent 0),
-    radial-gradient(circle at 0 64%, var(--tomato) 0 calc(var(--ring) * 80), transparent 0 calc(var(--ring) * 98), var(--orange) 0 calc(var(--ring) * 148), transparent 0 calc(var(--ring) * 166), var(--mustard) 0 calc(var(--ring) * 216), transparent 0);
+    radial-gradient(circle at 100% 18vh, var(--mustard) 0 calc(var(--ring) * 70), transparent 0 calc(var(--ring) * 88), var(--orange) 0 calc(var(--ring) * 138), transparent 0 calc(var(--ring) * 156), var(--tomato) 0 calc(var(--ring) * 206), transparent 0),
+    radial-gradient(circle at 0 62vh, var(--tomato) 0 calc(var(--ring) * 80), transparent 0 calc(var(--ring) * 98), var(--orange) 0 calc(var(--ring) * 148), transparent 0 calc(var(--ring) * 166), var(--mustard) 0 calc(var(--ring) * 216), transparent 0);
 }
 
 button, input, select { font: inherit; }

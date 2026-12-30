@@ -1,8 +1,8 @@
 window.countdownAudio = (() => {
   const LENGTH = 30;
   const STEP = 0.25;
-  const VOLUME = 0.7;
-  const SAMPLE_RATE = 22050;
+  const PEAK = 0.8;
+  const SAMPLE_RATE = 44100;
   const MUTE_KEY = "30-seconds-muted";
   const OfflineContextClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   let player;
@@ -13,6 +13,7 @@ window.countdownAudio = (() => {
     // Sound stays on when storage is unavailable.
   }
 
+  // Phone speakers turn deep bass into crackle, so nothing here goes much below 200 Hz.
   function compose(play) {
     for (let step = 0; step < LENGTH / STEP; step += 1) {
       const at = step * STEP;
@@ -21,26 +22,26 @@ window.countdownAudio = (() => {
       if (step % tickEvery === 0) {
         play(at, { from: step % (tickEvery * 2) === 0 ? 1600 : 1200, length: 0.06, volume: 0.45, type: "triangle" });
       }
-      // Bass pulse that climbs a semitone and gets brighter every five seconds.
+      // Pulse that climbs a semitone every five seconds.
       if (step % 2 === 0) {
         const stage = Math.floor(at / 5);
-        play(at, { from: 110 * 2 ** (stage / 12), length: 0.22, volume: 0.25, type: "sawtooth", cutoff: 500 + stage * 350 });
+        play(at, { from: 220 * 2 ** (stage / 12), length: 0.22, volume: 0.2, type: "triangle" });
       }
       // Heartbeat
       if (at >= 10 && step % 4 < 2) {
-        play(at, { from: 150, to: 45, length: 0.2, volume: 0.6 });
+        play(at, { from: 330, to: 180, length: 0.2, volume: 0.3 });
       }
       // Rising alarm
       if (at >= 20) {
-        play(at, { from: 440 * 2 ** ((at - 20) / 10), length: 0.14, volume: 0.04 + (at - 20) * 0.009, type: "square", cutoff: 3000 });
+        play(at, { from: 440 * 2 ** ((at - 20) / 10), length: 0.14, volume: 0.08 + (at - 20) * 0.015, type: "triangle" });
       }
     }
     for (let at = LENGTH - 5; at < LENGTH; at += 1) {
       play(at, { from: 1760, length: 0.18, volume: 0.35 });
     }
     // Time's up buzzer
-    [147, 156].forEach((from) => {
-      play(LENGTH, { from, length: 1.1, volume: 0.4, type: "sawtooth", cutoff: 1800, sustain: true });
+    [294, 312].forEach((from) => {
+      play(LENGTH, { from, length: 1.1, volume: 0.3, type: "sawtooth", cutoff: 2000, sustain: true });
     });
   }
 
@@ -84,8 +85,10 @@ window.countdownAudio = (() => {
     view.setUint16(34, 16, true);
     text(36, "data");
     view.setUint32(40, samples.length * 2, true);
+    // Scaled so the loudest moment leaves some headroom.
+    const scale = PEAK / samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), PEAK);
     samples.forEach((sample, index) => {
-      view.setInt16(44 + index * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+      view.setInt16(44 + index * 2, sample * scale * 32767, true);
     });
     return new Blob([view], { type: "audio/wav" });
   }
@@ -94,10 +97,7 @@ window.countdownAudio = (() => {
   // often stay silent when Web Audio plays it live.
   if (OfflineContextClass) {
     const offline = new OfflineContextClass(1, Math.ceil((LENGTH + 1.2) * SAMPLE_RATE), SAMPLE_RATE);
-    const output = offline.createGain();
-    output.gain.value = VOLUME;
-    output.connect(offline.destination);
-    schedule(offline, output);
+    schedule(offline, offline.destination);
     offline.startRendering().then((buffer) => {
       player = new Audio(URL.createObjectURL(toWav(buffer.getChannelData(0))));
       player.preload = "auto";
@@ -116,11 +116,12 @@ window.countdownAudio = (() => {
     const position = LENGTH - remaining;
     if (remaining <= 0) {
       // Let the buzzer finish, unless the track has fallen behind.
-      if (player.currentTime < LENGTH - 1) player.pause();
+      if (player.currentTime < LENGTH - 1.5) player.pause();
       return;
     }
     if (muted) return;
-    if (player.paused || Math.abs(player.currentTime - position) > 0.5) player.currentTime = position;
+    // Seeking breaks up the sound, so only do it to start or after a real gap.
+    if (player.paused || Math.abs(player.currentTime - position) > 1.5) player.currentTime = position;
     // Browsers only allow this to succeed once the player has tapped something that calls it.
     if (player.paused) player.play().catch(() => {});
   }

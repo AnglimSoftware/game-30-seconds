@@ -22,7 +22,7 @@ because browsers restrict loading the JSON word lists from local files.
 - Start the game, then select **Start 30-second round** when the team is ready.
 - Tap any word to mark it correct (or tap it again to undo). Each correct guess
   earns one point. The words appear only after the timer starts.
-- A countdown track plays during each round: a ticking clock and bass pulse that
+- A countdown track plays during each round: a ticking clock and pulse that
   get more urgent every ten seconds, beeps for the last five seconds, and a
   time's-up buzzer. Use **Sound on/off** to mute it. It is synthesised in the
   browser by `countdown-audio.js`, so there is no audio file to download. After a

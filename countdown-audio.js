@@ -2,10 +2,10 @@ window.countdownAudio = (() => {
   const LENGTH = 30;
   const STEP = 0.25;
   const VOLUME = 0.7;
+  const SAMPLE_RATE = 22050;
   const MUTE_KEY = "30-seconds-muted";
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  let context;
-  let track;
+  const OfflineContextClass = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  let player;
   let muted = false;
   try {
     muted = localStorage.getItem(MUTE_KEY) === "true";
@@ -44,20 +44,17 @@ window.countdownAudio = (() => {
     });
   }
 
-  // Schedules everything from `position` seconds into the track, starting at `startAt` on the audio clock.
-  function schedule(audio, output, startAt, position) {
+  function schedule(audio, output) {
     compose((at, { from, to = from, length, volume, type = "sine", cutoff, sustain }) => {
-      if (at < position - 0.05) return;
-      const time = startAt + Math.max(0, at - position);
       const oscillator = audio.createOscillator();
       const gain = audio.createGain();
       oscillator.type = type;
-      oscillator.frequency.setValueAtTime(from, time);
-      oscillator.frequency.exponentialRampToValueAtTime(to, time + length);
-      gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.exponentialRampToValueAtTime(volume, time + 0.005);
-      if (sustain) gain.gain.setValueAtTime(volume, time + length - 0.1);
-      gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
+      oscillator.frequency.setValueAtTime(from, at);
+      oscillator.frequency.exponentialRampToValueAtTime(to, at + length);
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(volume, at + 0.005);
+      if (sustain) gain.gain.setValueAtTime(volume, at + length - 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
       if (cutoff) {
         const filter = audio.createBiquadFilter();
         filter.frequency.value = cutoff;
@@ -66,41 +63,71 @@ window.countdownAudio = (() => {
         oscillator.connect(gain);
       }
       gain.connect(output);
-      oscillator.start(time);
-      oscillator.stop(time + length);
+      oscillator.start(at);
+      oscillator.stop(at + length);
+    });
+  }
+
+  // 16-bit mono WAV
+  function toWav(samples) {
+    const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+    const text = (offset, value) => [...value].forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)));
+    text(0, "RIFF");
+    view.setUint32(4, 36 + samples.length * 2, true);
+    text(8, "WAVEfmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, SAMPLE_RATE, true);
+    view.setUint32(28, SAMPLE_RATE * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    text(36, "data");
+    view.setUint32(40, samples.length * 2, true);
+    samples.forEach((sample, index) => {
+      view.setInt16(44 + index * 2, Math.max(-1, Math.min(1, sample)) * 32767, true);
+    });
+    return new Blob([view], { type: "audio/wav" });
+  }
+
+  // The track is rendered to a clip and played by an <audio> element, because iPhones
+  // often stay silent when Web Audio plays it live.
+  if (OfflineContextClass) {
+    const offline = new OfflineContextClass(1, Math.ceil((LENGTH + 1.2) * SAMPLE_RATE), SAMPLE_RATE);
+    const output = offline.createGain();
+    output.gain.value = VOLUME;
+    output.connect(offline.destination);
+    schedule(offline, output);
+    offline.startRendering().then((buffer) => {
+      player = new Audio(URL.createObjectURL(toWav(buffer.getChannelData(0))));
+      player.preload = "auto";
     });
   }
 
   function stop() {
-    track?.output.disconnect();
-    track = undefined;
+    if (!player) return;
+    player.pause();
+    player.currentTime = 0;
   }
 
   // Call on every timer tick: starts the track, or realigns it after a refresh or interruption.
   function follow(remaining) {
-    if (!AudioContextClass || (!context && remaining <= 0)) return;
-    context ??= new AudioContextClass();
-    const running = context.state === "running";
-    // Browsers only allow this to succeed after the player has interacted with the page.
-    if (!running) context.resume().catch(() => {});
+    if (!player) return;
     const position = LENGTH - remaining;
-    const inSync = running && track && Math.abs(context.currentTime - track.startedAt - position) < 0.3;
     if (remaining <= 0) {
-      if (!inSync) stop();
+      // Let the buzzer finish, unless the track has fallen behind.
+      if (player.currentTime < LENGTH - 1) player.pause();
       return;
     }
-    if (track && (inSync || !running)) return;
-    stop();
-    const output = context.createGain();
-    output.gain.value = muted ? 0 : VOLUME;
-    output.connect(context.destination);
-    track = { output, startedAt: context.currentTime - position };
-    schedule(context, output, context.currentTime, position);
+    if (muted) return;
+    if (player.paused || Math.abs(player.currentTime - position) > 0.5) player.currentTime = position;
+    // Browsers only allow this to succeed once the player has tapped something that calls it.
+    if (player.paused) player.play().catch(() => {});
   }
 
   function setMuted(value) {
     muted = value;
-    if (track) track.output.gain.value = muted ? 0 : VOLUME;
+    if (muted) player?.pause();
     try {
       localStorage.setItem(MUTE_KEY, String(muted));
     } catch {
@@ -108,5 +135,5 @@ window.countdownAudio = (() => {
     }
   }
 
-  return { follow, stop, schedule, setMuted, isMuted: () => muted };
+  return { follow, stop, setMuted, isMuted: () => muted };
 })();

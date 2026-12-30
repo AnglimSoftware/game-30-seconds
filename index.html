@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#12504d">
     <meta name="robots" content="index, follow, max-image-preview:large">
-    <meta name="description" content="Play 30 Seconds, a free team word guessing game for friends and family. Describe five words before the timer runs out. No download or sign-up.">
+    <meta name="description" content="Play the 30 Seconds game online for free with friends and family. Describe five words before the timer runs out. No download or sign-up.">
     <meta name="author" content="Anglim Software">
     <link rel="canonical" href="https://30seconds.anglimsoftwaresolutions.ie/">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_IE">
     <meta property="og:site_name" content="30 Seconds">
-    <meta property="og:title" content="30 Seconds — Free Team Word Guessing Game">
+    <meta property="og:title" content="30 Seconds Game Online: Free, No Download">
     <meta property="og:description" content="Add players, form teams, and race the 30-second timer to guess five words.">
     <meta property="og:url" content="https://30seconds.anglimsoftwaresolutions.ie/">
 
@@ -24,14 +24,14 @@
     <meta property="og:image:alt" content="30 Seconds, the free team word guessing game">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="30 Seconds — Free Team Word Guessing Game">
+    <meta name="twitter:title" content="30 Seconds Game Online: Free, No Download">
     <meta name="twitter:description" content="A quick-fire, 30-second team word guessing game for friends and family.">
     <meta name="twitter:image" content="https://30seconds.anglimsoftwaresolutions.ie/og-image.png">
 
-    <title>30 Seconds — Free Team Word Guessing Game</title>
-    <link rel="stylesheet" href="styles.css?v=11">
-    <script src="countdown-audio.js?v=11" defer></script>
-    <script src="word-pools.js?v=11" defer></script>
+    <title>30 Seconds Game Online: Free, No Download</title>
+    <link rel="stylesheet" href="styles.css?v=19">
+    <script src="countdown-audio.js?v=19" defer></script>
+    <script src="word-pools.js?v=19" defer></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -70,7 +70,7 @@
 
       <section class="screen setup-screen" id="setup-screen" aria-labelledby="setup-title">
         <div class="intro">
-          <h1 id="setup-title">Who’s playing?</h1>
+          <h1 id="setup-title"><span>Describe it.</span> <span>Guess it.</span></h1>
           <p class="intro-copy">Add players, form teams, and race the clock in this free 30-second word guessing game.</p>
         </div>
 
@@ -115,14 +115,14 @@
             <li>Tap each correct guess before the 30-second timer runs out. Every word is worth one point.</li>
             <li>Teams take turns, and the scoreboard keeps track of who is winning.</li>
           </ol>
-          <p>A party game for family nights and get-togethers with friends. It has over 11,000 words and three difficulty settings, and runs in your phone, tablet or computer browser with no download or sign-up.</p>
+          <p>A party game for family nights and get-togethers with friends. It has approximately 15,000 words and three difficulty settings, and runs in your phone, tablet or computer browser with no download or sign-up.</p>
         </section>
       </section>
 
       <section class="screen game-screen" id="game-screen" aria-labelledby="game-title" hidden>
         <div class="game-heading">
           <div>
-            <button class="text-button" id="back-to-setup" type="button">← Edit teams</button>
+            <button class="text-button" id="exit-game" type="button">Exit game</button>
             <button class="text-button sound-toggle" id="sound-toggle" type="button">🔊 Sound on</button>
             <p class="eyebrow"><span class="eyebrow-dot"></span> ROUND <span id="round-number">1</span></p>
             <h1 id="game-title"><span id="speaker-name">Player</span>’s turn <span class="heading-divider">|</span> <span id="active-team-name">The Comets</span></h1>
@@ -180,7 +180,18 @@
           </div>
         </section>
       </section>
-      <footer class="page-footer"><span>© <span id="copyright-year">2026</span> Anglim Software</span></footer>
+      <footer class="page-footer">
+        <nav class="site-nav" aria-label="Site"><a href="./" aria-current="page">Play</a><a href="rules.html">Rules</a><a href="tips.html">Tips</a><a href="faq.html">FAQ</a></nav>
+        <span>© <span id="copyright-year">2026</span> · Websites &amp; apps by <a href="https://anglimsoftwaresolutions.ie/" target="_blank" rel="noopener">Anglim Software</a></span>
+      </footer>
+      <dialog class="exit-dialog" id="exit-dialog" aria-labelledby="exit-title" aria-describedby="exit-copy">
+        <h2 id="exit-title">Are you sure?</h2>
+        <p id="exit-copy">Exiting ends this game and its scores. Your teams will be kept.</p>
+        <form class="exit-actions" method="dialog">
+          <button class="button button-quiet" value="cancel" autofocus>Keep playing</button>
+          <button class="button button-primary" value="exit">Exit game</button>
+        </form>
+      </dialog>
     </main>
   </body>
 </html>

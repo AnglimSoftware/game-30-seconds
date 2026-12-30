@@ -70,7 +70,7 @@ function setGamePhase(phase) {
   elements.gameScreen.classList.toggle("is-playing", phase === "playing");
   elements.gameScreen.classList.toggle("is-finished", phase === "finished");
   elements.gameScreen.classList.toggle("is-editing", phase === "editing");
-  document.querySelector("#back-to-setup").hidden = phase === "playing";
+  document.querySelector("#exit-game").hidden = phase === "playing";
 }
 
 function saveGame() {
@@ -169,8 +169,17 @@ elements.startGame.addEventListener("click", () => {
   prepareRound();
 });
 
-document.querySelector("#back-to-setup").addEventListener("click", () => {
+const exitDialog = document.querySelector("#exit-dialog");
+document.querySelector("#exit-game").addEventListener("click", () => {
+  // Cleared so that closing with Escape never reuses an earlier "exit".
+  exitDialog.returnValue = "";
+  exitDialog.showModal();
+});
+
+exitDialog.addEventListener("close", () => {
+  if (exitDialog.returnValue !== "exit") return;
   clearInterval(state.timerId);
+  countdownAudio.stop();
   setGamePhase("setup");
   state.deadline = 0;
   document.body.classList.remove("time-up");
@@ -178,6 +187,7 @@ document.querySelector("#back-to-setup").addEventListener("click", () => {
   elements.setupScreen.hidden = false;
   renderRoster();
   saveGame();
+  window.scrollTo(0, 0);
 });
 
 const soundToggle = document.querySelector("#sound-toggle");

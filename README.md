@@ -25,8 +25,9 @@ because browsers restrict loading the JSON word lists from local files.
 - A countdown track plays during each round: a ticking clock and bass pulse that
   get more urgent every ten seconds, beeps for the last five seconds, and a
   time's-up buzzer. Use **Sound on/off** to mute it. It is synthesised in the
-  browser by `countdown-audio.js`, so there is no audio file. After a refresh
-  mid-round, tap the page to bring the sound back.
+  browser by `countdown-audio.js`, so there is no audio file to download. After a
+  refresh mid-round, tap a word to bring the sound back. On iPhone it may pause
+  music from other apps; turn the game's sound off to keep your music playing.
 - Each round draws five random words from `word-sets.json` according to the
   selected difficulty, then shuffles their order. A word won’t repeat at its
   level until that level’s set has been used, and correctly guessed words never
@@ -34,6 +35,8 @@ because browsers restrict loading the JSON word lists from local files.
 - When time is up, select **Edit answers** to correct any mistakes, then
   **Done editing** before moving on.
 - The scoreboard shows each team's points and completed turns.
+- To finish, select **Exit game** (available between rounds) and confirm. Your
+  teams are kept, and scores reset when you start again.
 - Teams and speakers take turns automatically. The game is saved on this browser
   and device, including across refreshes; the timer keeps running while away.
   Clearing browser data removes the saved game.
@@ -46,6 +49,9 @@ is `og-image.png`; the icons are `favicon.svg` and `apple-touch-icon.png`.
 The fonts, Shrikhand and Karla, are served from `fonts/` rather than a
 third-party CDN. Both use the SIL Open Font License, included alongside them.
 
+`rules.html`, `tips.html` and `faq.html` are static pages, linked from every
+page's footer and listed in `sitemap.xml`. Update them when the gameplay changes.
+
 When releasing changes, update the matching `v` values on the stylesheet and
-script URLs in `index.html`. The script passes that version to the other assets
+script URLs in `index.html` and the other HTML pages. The script passes that version to the other assets
 so browsers load files from the same release.
